@@ -3,15 +3,21 @@ import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 export async function getStaticPaths() {
   const list = await getCollection('artikel', a => !a.data.draft);
-  return list.map(a => ({ params: { slug: a.id }, props: { a } }));
+  return list.map(a => ({ params: { slug: a.id }, props: { a, lain: list.filter(b => b.id !== a.id && b.data.kategori === a.data.kategori).slice(0, 4) } }));
 }
-const { a } = Astro.props;
+const { a, lain } = Astro.props;
 const { Content } = await render(a);
+const first = (a.body ?? '').split('\n').find(l => l.trim() && !/^[#*\->|]/.test(l.trim())) ?? a.data.judul;
+const desc = first.replace(/[*_`\[\]]/g, '').replace(/\(http[^)]*\)/g, '').slice(0, 155);
+const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: a.data.judul, description: desc,
+  image: a.data.foto, datePublished: a.data.tanggal.toISOString(), inLanguage: 'id',
+  publisher: { '@type': 'Organization', name: 'gunung.camp' } };
 ---
-<Base title={`${a.data.judul} | gunung.camp`}>
-  <p>{a.data.kategori}</p>
+<Base title={`${a.data.judul} | gunung.camp`} description={desc} image={a.data.foto}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
+  <p><a href="/artikel/">Artikel</a> · {a.data.kategori} · {a.data.tanggal.toLocaleDateString('id-ID', { dateStyle: 'long' })}</p>
   <h1>{a.data.judul}</h1>
-  {a.data.foto && <img src={a.data.foto} alt="">}
-  {a.data.kredit_foto && <p><small>{a.data.kredit_foto}</small></p>}
+  {a.data.foto && <img src={a.data.foto} alt={a.data.judul}>}
   <Content />
+  {lain.length > 0 && <><h2>Baca juga</h2><ul>{lain.map(b => <li><a href={`/artikel/${b.id}/`}>{b.data.judul}</a></li>)}</ul></>}
 </Base>

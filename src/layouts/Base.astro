@@ -1,10 +1,15 @@
 ---
-const { title = 'gunung.camp' } = Astro.props;
+const { title = 'gunung.camp: info pendakian dan keselamatan gunung', description = 'Panduan pendakian, keselamatan, perlengkapan, dan cerita pendaki Indonesia.', image } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
 const menu = ['Gunung','Panduan','Artikel','Keselamatan','Wisata','Cerita','Tanya Jawab'];
 const slug = (m) => '/' + m.toLowerCase().replace(' ', '-') + '/';
 ---
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title></head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content={description}><link rel="canonical" href={url}>
+<meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:url" content={url}>
+{image && <meta property="og:image" content={image}>}
+<slot name="head" /></head>
 <body>
 <header><a class="logo" href="/">gunung.camp</a><nav>{menu.map(m => <a href={slug(m)}>{m}</a>)}</nav></header>
 <main><slot /></main>
