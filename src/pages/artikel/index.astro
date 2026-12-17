@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const list = (await getCollection('artikel', a => !a.data.draft)).sort((a,b) => b.data.tanggal - a.data.tanggal);
+---
+<Base title="Artikel | gunung.camp">
+  <h1>Artikel</h1>
+  <ul>{list.map(a => <li><a href={`/artikel/${a.id}/`}>{a.data.judul}</a> ({a.data.kategori})</li>)}</ul>
+</Base>

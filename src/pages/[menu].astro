@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+export function getStaticPaths() {
+  return ['Gunung','Panduan','Keselamatan','Wisata','Cerita','Tanya Jawab']
+    .map(n => ({ params: { menu: n.toLowerCase().replace(' ', '-') }, props: { n } }));
+}
+const { n } = Astro.props;
+---
+<Base title={`${n} | gunung.camp`}><h1>{n}</h1><p>Halaman ini sedang disiapkan.</p></Base>

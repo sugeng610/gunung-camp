@@ -1,0 +1,1 @@
+{"name":"gunung-camp","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"dev":"astro dev","build":"astro build"},"dependencies":{"astro":"^5.0.0"}}

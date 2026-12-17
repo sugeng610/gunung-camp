@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const list = (await getCollection('artikel', a => !a.data.draft)).sort((a,b) => b.data.tanggal - a.data.tanggal).slice(0,6);
+---
+<Base>
+  <h1>Semua tentang gunung, dari pendaki untuk pendaki</h1>
+  <p>Cek status gunung, cuaca, dan izin resmi sebelum berangkat.</p>
+  <h2>Artikel terbaru</h2>
+  <ul>{list.map(a => <li><a href={`/artikel/${a.id}/`}>{a.data.judul}</a> ({a.data.kategori})</li>)}</ul>
+</Base>
