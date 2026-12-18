@@ -112,13 +112,27 @@ async function route(req: Request, env: any): Promise<Response> {
     const cache = (caches as any).default; const ck = new Request('https://cache.gunung.camp/cuaca/' + adm4);
     const hit = await cache.match(ck);
     if (hit) return hit;
-    const r = await fetch('https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=' + adm4, { headers: { 'user-agent': 'gunung.camp/1.0', accept: 'application/json' } });
-    if (!r.ok) return err('Data BMKG belum dapat diambil. Coba lagi nanti.', 502);
+    const headers = { 'user-agent': 'Mozilla/5.0 (compatible; gunung.camp/1.0)', accept: 'application/json' };
+    let r = await fetch('https://www.bmkg.go.id/publik/cuaca/' + adm4, { headers });
+    if (!r.ok) r = await fetch('https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=' + adm4, { headers });
+    if (!r.ok) return err(`Data BMKG belum dapat diambil (kode ${r.status}). Coba lagi nanti.`, 502);
     const j: any = await r.json().catch(() => null);
-    const row = j?.data?.[0]; const hari = row?.cuaca;
-    if (!Array.isArray(hari)) return err('Format data BMKG tidak dikenali.', 502);
-    const slim = hari.map((h: any[]) => h.map((e: any) => ({ w: e.local_datetime, d: e.weather_desc, t: e.t, hu: e.hu, ws: e.ws, wd: e.wd, tcc: e.tcc, vs: e.vs_text, img: typeof e.image === 'string' && e.image.startsWith('https://') ? e.image : '' })));
-    const out = { lokasi: { desa: row?.lokasi?.desa, kecamatan: row?.lokasi?.kecamatan, kotkab: row?.lokasi?.kotkab, provinsi: row?.lokasi?.provinsi }, diperbarui: hari[0]?.[0]?.analysis_date || '', hari: slim };
+    // Cari semua data prakiraan di mana pun posisinya, supaya tahan terhadap perubahan susunan JSON.
+    const entri: any[] = []; let lok: any = null;
+    const jelajah = (x: any) => {
+      if (Array.isArray(x)) x.forEach(jelajah);
+      else if (x && typeof x === 'object') {
+        if (typeof x.local_datetime === 'string') entri.push(x);
+        else { if (!lok && (x.desa || x.kecamatan)) lok = x; Object.values(x).forEach(jelajah); }
+      }
+    };
+    jelajah(j);
+    if (!entri.length) return err('Format data BMKG tidak dikenali.', 502);
+    entri.sort((x, y) => String(x.local_datetime).localeCompare(String(y.local_datetime)));
+    const per: any = {};
+    for (const e of entri) (per[String(e.local_datetime).slice(0, 10)] ||= []).push({ w: e.local_datetime, d: e.weather_desc, t: e.t, hu: e.hu, ws: e.ws, wd: e.wd, tcc: e.tcc, vs: e.vs_text, img: typeof e.image === 'string' && e.image.startsWith('https://') ? e.image : '' });
+    const hari = Object.keys(per).sort().map(k => per[k]);
+    const out = { lokasi: { desa: lok?.desa, kecamatan: lok?.kecamatan, kotkab: lok?.kotkab, provinsi: lok?.provinsi }, diperbarui: entri[0]?.analysis_date || '', hari };
     const resp = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
     await cache.put(ck, resp.clone());
     return resp;
