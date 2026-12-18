@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TURNSTILE_SITEKEY } from '../../config';
+---
+<Base wide title="Tanya Jawab Pendakian | gunung.camp" description="Tanya dan jawab seputar pendakian, jalur, perlengkapan, dan keselamatan.">
+  <h1>Tanya Jawab</h1>
+  <details><summary class="btn" style="display:inline-block">Ajukan pertanyaan</summary>
+    <form class="f" id="f">
+      <input name="judul" maxlength="120" placeholder="Pertanyaan singkat" required>
+      <input name="gunung" maxlength="60" placeholder="Gunung terkait (opsional)">
+      <textarea name="isi" rows="4" maxlength="1500" placeholder="Jelaskan pertanyaan Anda…" required></textarea>
+      <input name="nama" maxlength="40" placeholder="Nama (boleh nama samaran)">
+      <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY}></div>
+      <button>Kirim pertanyaan</button><span class="tipis" id="msg"></span>
+    </form></details>
+  <div id="list">Memuat…</div>
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script is:inline>
+    const list = document.getElementById('list'), f = document.getElementById('f'), msg = document.getElementById('msg');
+    async function muat() {
+      try {
+        const d = await GC.api('/api/tanya');
+        list.innerHTML = d.length ? d.map(t => '<div class="box"><a href="/tanya-jawab/baca/?id=' + t.id + '"><strong>' + GC.esc(t.judul) + '</strong></a><br><small>' +
+          (t.gunung ? GC.esc(t.gunung) + ' · ' : '') + GC.esc(t.nama) + ' · ' + GC.tgl(t.created) + ' · ' + t.jawab + ' jawaban</small></div>').join('') : '<p>Belum ada pertanyaan.</p>';
+      } catch (e) { list.textContent = 'Belum dapat dimuat.'; }
+    }
+    f.onsubmit = async e => {
+      e.preventDefault(); msg.textContent = 'Mengirim…';
+      try {
+        const r = await GC.post('/api/tanya', { judul: f.judul.value, gunung: f.gunung.value, isi: f.isi.value, nama: f.nama.value, token: GC.token(f) });
+        f.reset(); msg.textContent = r.status === 'tayang' ? 'Pertanyaan tayang.' : 'Pertanyaan menunggu pemeriksaan.'; muat();
+      } catch (x) { msg.textContent = x.message; }
+      GC.reset();
+    };
+    muat();
+  </script>
+</Base>

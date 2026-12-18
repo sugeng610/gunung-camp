@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Kartu from '../components/Kartu.astro';
+import { getCollection } from 'astro:content';
+const k = ['Keselamatan','Kesehatan & Fisik'];
+const list = (await getCollection('artikel', a => !a.data.draft && k.includes(a.data.kategori))).sort((a,b) => b.data.tanggal - a.data.tanggal);
+---
+<Base wide title="Keselamatan Pendakian | gunung.camp" description="Keselamatan dan kesehatan saat mendaki. Darurat: Basarnas 115.">
+  <h1>Keselamatan Pendakian</h1><p>Keselamatan dan kesehatan saat mendaki. Darurat: Basarnas 115.</p>
+  {list.length ? <ul class="grid">{list.map(a => <Kartu a={a} />)}</ul> : <p>Artikel sedang disiapkan.</p>}
+</Base>

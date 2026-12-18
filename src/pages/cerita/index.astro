@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base wide title="Cerita Pendaki | gunung.camp" description="Cerita dan pengalaman pendakian dari para pendaki Indonesia, termasuk kisah mistis.">
+  <h1>Cerita Pendaki</h1>
+  <p><a class="btn" href="/cerita/tulis/">Tulis Cerita</a>
+  <select id="kat" aria-label="Kategori"><option value="">Semua kategori</option><option>Catatan Perjalanan</option><option>Kisah Mistis</option><option>Pelajaran Keselamatan</option></select></p>
+  <ul class="grid" id="list"><li>Memuat…</li></ul>
+  <p class="tipis">Cerita berdasarkan pengalaman pribadi pengirim dan menjadi tanggung jawab pengirim.</p>
+  <script is:inline>
+    const list = document.getElementById('list'), kat = document.getElementById('kat');
+    async function muat() {
+      try {
+        const d = await GC.api('/api/cerita' + (kat.value ? '?kat=' + encodeURIComponent(kat.value) : ''));
+        list.innerHTML = d.length ? d.map(c => { const f = JSON.parse(c.foto || '[]')[0];
+          return '<li class="kartu"><a href="/cerita/baca/?id=' + c.id + '">' + (f ? '<img src="/foto/' + f + '" alt="" loading="lazy">' : '') +
+            '<div><small>' + GC.esc(c.kategori) + ' · ' + GC.esc(c.gunung) + '</small><h3>' + GC.esc(c.judul) + '</h3><p class="tipis">' + GC.esc(c.ringkas) + '…</p></div></a></li>'; }).join('') : '<li>Belum ada cerita. Jadilah yang pertama!</li>';
+      } catch (e) { list.innerHTML = '<li>Cerita belum dapat dimuat.</li>'; }
+    }
+    kat.onchange = muat; muat();
+  </script>
+</Base>

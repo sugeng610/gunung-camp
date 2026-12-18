@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TURNSTILE_SITEKEY } from '../../config';
+---
+<Base title="Tulis Cerita | gunung.camp" description="Bagikan pengalaman pendakian Anda.">
+  <h1>Tulis Cerita</h1>
+  <div class="aturan"><strong>Aturan:</strong> dilarang menyebut atau menuduh orang atau pihak tertentu, SARA, pornografi, foto korban, promosi, tautan, nomor telepon, dan ajakan lewat jalur ilegal. Cerita harus pengalaman sendiri. Pelanggaran akan dihapus dan akun diblokir.</div>
+  <form class="f" id="f">
+    <input name="judul" maxlength="90" placeholder="Judul cerita" required>
+    <input name="gunung" maxlength="60" placeholder="Nama gunung dan jalur" required>
+    <input name="tgl" maxlength="20" placeholder="Waktu pendakian (misal: Agustus 2026)">
+    <select name="kategori"><option>Catatan Perjalanan</option><option>Kisah Mistis</option><option>Pelajaran Keselamatan</option></select>
+    <textarea name="isi" rows="10" maxlength="6000" placeholder="Ceritakan pengalaman Anda (minimal 150 karakter)…" required></textarea>
+    <label>Foto (opsional, maksimal 3) <input type="file" id="foto" accept="image/*" multiple></label>
+    <input name="nama" maxlength="40" placeholder="Nama tampilan (boleh nama samaran)">
+    <label><input type="checkbox" id="setuju" required> Cerita dan foto ini milik saya. Saya bertanggung jawab atas isinya, tidak memuat fitnah, SARA, pornografi, atau data pribadi orang lain, dan saya setuju gunung.camp berhak menyembunyikan atau menghapusnya.</label>
+    <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY}></div>
+    <button id="kirim">Kirim cerita</button><span class="tipis" id="msg"></span>
+  </form>
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script is:inline>
+    const f = document.getElementById('f'), msg = document.getElementById('msg'), kirim = document.getElementById('kirim');
+    f.onsubmit = async e => {
+      e.preventDefault(); kirim.disabled = true; msg.textContent = 'Memproses…';
+      try {
+        const fd = new FormData();
+        ['judul', 'gunung', 'tgl', 'kategori', 'isi', 'nama'].forEach(k => fd.append(k, f[k].value));
+        fd.append('setuju', document.getElementById('setuju').checked ? '1' : '0');
+        fd.append('cf-turnstile-response', GC.token(f));
+        for (const x of [...document.getElementById('foto').files].slice(0, 3)) fd.append('foto', await GC.kecil(x), 'foto.webp');
+        const r = await GC.api('/api/cerita', { method: 'POST', body: fd });
+        f.reset();
+        msg.innerHTML = r.status === 'tayang' ? 'Cerita tayang! <a href="/cerita/baca/?id=' + r.id + '">Lihat ceritamu</a>' : 'Terima kasih. Cerita Anda menunggu pemeriksaan sebelum tayang.';
+      } catch (x) { msg.textContent = x.message; }
+      kirim.disabled = false; GC.reset();
+    };
+  </script>
+</Base>

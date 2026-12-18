@@ -1,0 +1,40 @@
+---
+import { TURNSTILE_SITEKEY } from '../config';
+const { tipe, ref = 'query' } = Astro.props;
+---
+<section id="komentar" data-tipe={tipe} data-ref={ref}>
+  <h2>Komentar</h2><div id="kom-list">Memuat…</div>
+  <form class="f" id="kom-form">
+    <input name="nama" maxlength="40" placeholder="Nama (boleh nama samaran)" required>
+    <textarea name="isi" rows="3" maxlength="800" placeholder="Tulis komentar…" required></textarea>
+    <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY}></div>
+    <button>Kirim komentar</button><span class="tipis" id="kom-msg"></span>
+    <span class="tipis">Komentar adalah tanggung jawab penulisnya. Dilarang tautan, iklan, SARA, dan tuduhan kepada pihak tertentu.</span>
+  </form>
+</section>
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script is:inline>
+(function () {
+  const s = document.getElementById('komentar'), tipe = s.dataset.tipe;
+  const ref = s.dataset.ref === 'query' ? new URLSearchParams(location.search).get('id') : s.dataset.ref;
+  const list = document.getElementById('kom-list'), f = document.getElementById('kom-form'), msg = document.getElementById('kom-msg');
+  async function muat() {
+    try {
+      const d = await GC.api('/api/komentar?tipe=' + tipe + '&ref=' + encodeURIComponent(ref));
+      list.innerHTML = d.length ? d.map(k => '<div class="box"><strong>' + GC.esc(k.nama) + '</strong> <small>' + GC.tgl(k.created) + '</small>' + GC.para(k.isi) +
+        '<button class="link" data-id="' + k.id + '">Laporkan</button></div>').join('') : '<p class="tipis">Belum ada komentar.</p>';
+      list.querySelectorAll('button').forEach(b => b.onclick = () => GC.lapor('komentar', Number(b.dataset.id)));
+    } catch (e) { list.textContent = 'Komentar belum dapat dimuat.'; }
+  }
+  f.onsubmit = async e => {
+    e.preventDefault(); msg.textContent = 'Mengirim…';
+    try {
+      const r = await GC.post('/api/komentar', { tipe, ref, nama: f.nama.value, isi: f.isi.value, token: GC.token(f) });
+      msg.textContent = r.status === 'tayang' ? 'Komentar terkirim.' : 'Komentar menunggu pemeriksaan.';
+      f.isi.value = ''; muat();
+    } catch (x) { msg.textContent = x.message; }
+    GC.reset();
+  };
+  if (ref) muat();
+})();
+</script>

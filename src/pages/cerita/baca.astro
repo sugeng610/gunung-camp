@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import Komentar from '../../components/Komentar.astro';
+---
+<Base title="Cerita Pendaki | gunung.camp" description="Cerita pengalaman pendakian.">
+  <p><a href="/cerita/">← Semua cerita</a></p>
+  <article id="isi">Memuat…</article>
+  <p class="tipis"><em>Cerita ini berdasarkan pengalaman pribadi pengirim. Isinya menjadi tanggung jawab pengirim dan tidak mewakili pandangan gunung.camp. Keberatan? Klik Laporkan.</em> <button class="link" id="lapor">Laporkan</button></p>
+  <Komentar tipe="cerita" />
+  <script is:inline>
+    const id = Number(new URLSearchParams(location.search).get('id')), el = document.getElementById('isi');
+    GC.api('/api/cerita/' + id).then(c => {
+      document.title = c.judul + ' | gunung.camp';
+      el.innerHTML = '<small>' + GC.esc(c.kategori) + ' · ' + GC.esc(c.gunung) + (c.tgl_daki ? ' · ' + GC.esc(c.tgl_daki) : '') + '</small><h1>' + GC.esc(c.judul) + '</h1><p class="tipis">Oleh ' + GC.esc(c.nama) + ', ' + GC.tgl(c.created) + '</p>' +
+        JSON.parse(c.foto || '[]').map(f => '<img src="/foto/' + f + '" alt="Foto cerita ' + GC.esc(c.judul) + '">').join('') + GC.para(c.isi);
+    }).catch(() => { el.textContent = 'Cerita tidak ditemukan.'; });
+    document.getElementById('lapor').onclick = () => GC.lapor('cerita', id);
+  </script>
+</Base>

@@ -1,4 +1,5 @@
 ---
+import Komentar from '../../components/Komentar.astro';
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 export async function getStaticPaths() {
@@ -19,5 +20,6 @@ const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: a.d
   <h1>{a.data.judul}</h1>
   {a.data.foto && <img src={a.data.foto} alt={a.data.judul}>}
   <Content />
+  <Komentar tipe="artikel" ref={a.id} />
   {lain.length > 0 && <><h2>Baca juga</h2><ul>{lain.map(b => <li><a href={`/artikel/${b.id}/`}>{b.data.judul}</a></li>)}</ul></>}
 </Base>

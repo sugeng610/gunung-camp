@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TURNSTILE_SITEKEY } from '../../config';
+---
+<Base title="Tanya Jawab | gunung.camp" description="Pertanyaan dan jawaban seputar pendakian.">
+  <p><a href="/tanya-jawab/">← Semua pertanyaan</a></p>
+  <article id="q">Memuat…</article>
+  <h2>Jawaban</h2><div id="jawab"></div>
+  <form class="f" id="f">
+    <textarea name="isi" rows="4" maxlength="2000" placeholder="Tulis jawaban Anda…" required></textarea>
+    <input name="nama" maxlength="40" placeholder="Nama (boleh nama samaran)">
+    <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY}></div>
+    <button>Kirim jawaban</button><span class="tipis" id="msg"></span>
+    <span class="tipis">Jawaban adalah pendapat penulisnya, bukan nasihat resmi. Untuk keadaan darurat hubungi Basarnas 115.</span>
+  </form>
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script is:inline>
+    const id = Number(new URLSearchParams(location.search).get('id')), f = document.getElementById('f'), msg = document.getElementById('msg');
+    async function muat() {
+      try {
+        const d = await GC.api('/api/tanya/' + id), t = d.tanya;
+        document.title = t.judul + ' | gunung.camp';
+        document.getElementById('q').innerHTML = '<h1>' + GC.esc(t.judul) + '</h1><p class="tipis">' + (t.gunung ? GC.esc(t.gunung) + ' · ' : '') + GC.esc(t.nama) + ' · ' + GC.tgl(t.created) + '</p>' + GC.para(t.isi) + '<button class="link" id="lq">Laporkan</button>';
+        document.getElementById('lq').onclick = () => GC.lapor('tanya', id);
+        const j = document.getElementById('jawab');
+        j.innerHTML = d.jawaban.length ? d.jawaban.map(a => '<div class="box"><strong>' + GC.esc(a.nama) + '</strong> <small>' + GC.tgl(a.created) + '</small>' + GC.para(a.isi) +
+          '<button data-v="' + a.id + '">Membantu (' + a.votes + ')</button> <button class="link" data-l="' + a.id + '">Laporkan</button></div>').join('') : '<p>Belum ada jawaban.</p>';
+        j.querySelectorAll('[data-v]').forEach(b => b.onclick = async () => { await GC.post('/api/vote', { id: Number(b.dataset.v) }); muat(); });
+        j.querySelectorAll('[data-l]').forEach(b => b.onclick = () => GC.lapor('jawaban', Number(b.dataset.l)));
+      } catch (e) { document.getElementById('q').textContent = 'Pertanyaan tidak ditemukan.'; }
+    }
+    f.onsubmit = async e => {
+      e.preventDefault(); msg.textContent = 'Mengirim…';
+      try {
+        const r = await GC.post('/api/jawab', { tanya_id: id, isi: f.isi.value, nama: f.nama.value, token: GC.token(f) });
+        f.isi.value = ''; msg.textContent = r.status === 'tayang' ? 'Jawaban terkirim.' : 'Jawaban menunggu pemeriksaan.'; muat();
+      } catch (x) { msg.textContent = x.message; }
+      GC.reset();
+    };
+    muat();
+  </script>
+</Base>

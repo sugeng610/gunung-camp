@@ -1,0 +1,4 @@
+---
+const { a } = Astro.props;
+---
+<li class="kartu"><a href={`/artikel/${a.id}/`}>{a.data.foto && <img src={a.data.foto} alt={a.data.judul} loading="lazy">}<div><small>{a.data.kategori}</small><h3>{a.data.judul}</h3></div></a></li>

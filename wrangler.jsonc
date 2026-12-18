@@ -1,1 +1,9 @@
-{ "name": "gunung-camp", "compatibility_date": "2026-12-01", "assets": { "directory": "./dist" } }
+{
+  "name": "gunung-camp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*", "/foto/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "gunung-camp", "database_id": "aae69572-8d5f-4db4-8283-24a5afd7f51b" }],
+  "r2_buckets": [{ "binding": "FOTO", "bucket_name": "gunung-camp-foto" }],
+  "vars": { "GEMINI_MODEL": "gemini-3.5-flash-lite" }
+}

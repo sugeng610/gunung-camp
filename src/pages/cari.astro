@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Cari | gunung.camp">
+  <h1>Cari</h1>
+  <form><input id="q" name="q" placeholder="Cari artikel…" style="padding:10px;width:70%"> <button>Cari</button></form>
+  <ul id="hasil"></ul>
+  <script is:inline>
+    const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase().trim();
+    document.getElementById('q').value = q;
+    const out = document.getElementById('hasil');
+    if (q) fetch('/search.json').then(r => r.json()).then(d => {
+      const w = q.split(/\s+/);
+      const h = d.filter(a => w.every(x => (a.j + ' ' + a.k + ' ' + a.t).toLowerCase().includes(x)));
+      out.innerHTML = h.length ? h.map(a => '<li><a href="' + a.u + '">' + a.j + '</a> (' + a.k + ')</li>').join('') : '<li>Tidak ada hasil.</li>';
+    });
+  </script>
+</Base>
