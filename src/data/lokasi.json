@@ -1,0 +1,128 @@
+[
+ {
+  "id": "semeru",
+  "gunung": "Semeru",
+  "area": "Ranupani, Lumajang",
+  "adm4": "35.08.12.2012",
+  "zona": "WIB"
+ },
+ {
+  "id": "bromo",
+  "gunung": "Bromo",
+  "area": "Ngadisari (Cemoro Lawang), Probolinggo",
+  "adm4": "35.13.01.2001",
+  "zona": "WIB"
+ },
+ {
+  "id": "arjuno",
+  "gunung": "Arjuno-Welirang",
+  "area": "Jatiarjo (Tretes), Pasuruan",
+  "adm4": "35.14.10.2001",
+  "zona": "WIB"
+ },
+ {
+  "id": "rinjani-sembalun",
+  "gunung": "Rinjani via Sembalun",
+  "area": "Sembalun Lawang, Lombok Timur",
+  "adm4": "52.03.15.2002",
+  "zona": "WITA"
+ },
+ {
+  "id": "rinjani-senaru",
+  "gunung": "Rinjani via Senaru",
+  "area": "Senaru, Lombok Utara",
+  "adm4": "52.08.04.2006",
+  "zona": "WITA"
+ },
+ {
+  "id": "merbabu",
+  "gunung": "Merbabu dan Merapi",
+  "area": "Selo, Boyolali",
+  "adm4": "33.09.01.2007",
+  "zona": "WIB"
+ },
+ {
+  "id": "sindoro",
+  "gunung": "Sindoro",
+  "area": "Kledung, Temanggung",
+  "adm4": "33.23.17.2001",
+  "zona": "WIB"
+ },
+ {
+  "id": "prau",
+  "gunung": "Prau (Dieng)",
+  "area": "Kejajar, Wonosobo",
+  "adm4": "33.07.13.1008",
+  "zona": "WIB"
+ },
+ {
+  "id": "slamet",
+  "gunung": "Slamet via Bambangan",
+  "area": "Kutabawa, Purbalingga",
+  "adm4": "33.03.10.2002",
+  "zona": "WIB"
+ },
+ {
+  "id": "lawu-kandang",
+  "gunung": "Lawu via Cemoro Kandang",
+  "area": "Blumbang, Karanganyar",
+  "adm4": "33.13.06.1002",
+  "zona": "WIB"
+ },
+ {
+  "id": "lawu-sewu",
+  "gunung": "Lawu via Cemoro Sewu",
+  "area": "Sarangan, Magetan",
+  "adm4": "35.20.07.1013",
+  "zona": "WIB"
+ },
+ {
+  "id": "ciremai-linggajati",
+  "gunung": "Ciremai via Linggajati",
+  "area": "Linggajati, Kuningan",
+  "adm4": "32.08.13.2009",
+  "zona": "WIB"
+ },
+ {
+  "id": "ciremai-palutungan",
+  "gunung": "Ciremai via Palutungan",
+  "area": "Cisantana, Kuningan",
+  "adm4": "32.08.18.2009",
+  "zona": "WIB"
+ },
+ {
+  "id": "gede-cibodas",
+  "gunung": "Gede Pangrango via Cibodas",
+  "area": "Cibodas, Cianjur",
+  "adm4": "32.03.10.2003",
+  "zona": "WIB"
+ },
+ {
+  "id": "gede-putri",
+  "gunung": "Gede Pangrango via Gunung Putri",
+  "area": "Cimacan, Cianjur",
+  "adm4": "32.03.28.2002",
+  "zona": "WIB"
+ },
+ {
+  "id": "salak",
+  "gunung": "Salak",
+  "area": "Gunung Bunder II, Bogor",
+  "adm4": "32.01.17.2005",
+  "zona": "WIB"
+ },
+ {
+  "id": "kerinci",
+  "gunung": "Kerinci",
+  "area": "Kersik Tuo, Kerinci",
+  "adm4": "15.01.09.2012",
+  "zona": "WIB"
+ },
+ {
+  "id": "agung",
+  "gunung": "Agung via Besakih",
+  "area": "Besakih, Karangasem",
+  "adm4": "51.07.01.2004",
+  "zona": "WITA"
+ }
+]

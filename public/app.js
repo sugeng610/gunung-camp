@@ -26,3 +26,15 @@ window.GC = {
   },
   info: (n, t) => { n.textContent = t; }
 };
+
+GC.cuaca = {
+  zona: { WIB: 'Asia/Jakarta', WITA: 'Asia/Makassar', WIT: 'Asia/Jayapura' },
+  muat: adm4 => GC.api('/api/cuaca?adm4=' + encodeURIComponent(adm4)),
+  sekarang(z) {
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: GC.cuaca.zona[z] || 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
+  },
+  tglIndo: s => new Date(s.slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }),
+  buruk: h => h.some(e => /petir|lebat/i.test(e.d || '')),
+  baris: (e, z) => '<tr><td>' + e.w.slice(11, 16) + ' ' + z + '</td><td>' + (e.img ? '<img src="' + GC.esc(e.img) + '" alt="" width="24" height="24" style="vertical-align:middle;border-radius:0"> ' : '') + GC.esc(e.d) + '</td><td>' + e.t + '°C</td><td>' + e.hu + '%</td><td>' + e.ws + ' km/j ' + GC.esc(e.wd || '') + '</td><td>' + GC.esc(e.vs) + '</td></tr>',
+  tabel: (rows, z) => '<table><thead><tr><th>Jam</th><th>Cuaca</th><th>Suhu</th><th>Lembap</th><th>Angin</th><th>Jarak pandang</th></tr></thead><tbody>' + rows.map(e => GC.cuaca.baris(e, z)).join('') + '</tbody></table>'
+};

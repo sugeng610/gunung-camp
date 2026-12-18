@@ -1,3 +1,4 @@
+import LOKASI from './data/lokasi.json';
 // Server gunung.camp: cerita, komentar, tanya jawab. Berjalan di Cloudflare Workers.
 const J = (d: any, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const err = (m: string, s = 400) => J({ error: m }, s);
@@ -102,6 +103,25 @@ async function route(req: Request, env: any): Promise<Response> {
     const r = await env.DB.prepare('INSERT OR IGNORE INTO vote (jawaban_id, ip_hash) VALUES (?,?)').bind(id, ip).run();
     if (r.meta.changes) await env.DB.prepare('UPDATE jawaban SET votes=votes+1 WHERE id=?').bind(id).run();
     return J({ ok: true });
+  }
+
+  // ---------- CUACA (BMKG) ----------
+  if (p === '/api/cuaca' && m === 'GET') {
+    const adm4 = clean(u.searchParams.get('adm4'), 20);
+    if (!(LOKASI as any[]).some(l => l.adm4 === adm4)) return err('Lokasi tidak dikenal');
+    const cache = (caches as any).default; const ck = new Request('https://cache.gunung.camp/cuaca/' + adm4);
+    const hit = await cache.match(ck);
+    if (hit) return hit;
+    const r = await fetch('https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=' + adm4, { headers: { 'user-agent': 'gunung.camp/1.0', accept: 'application/json' } });
+    if (!r.ok) return err('Data BMKG belum dapat diambil. Coba lagi nanti.', 502);
+    const j: any = await r.json().catch(() => null);
+    const row = j?.data?.[0]; const hari = row?.cuaca;
+    if (!Array.isArray(hari)) return err('Format data BMKG tidak dikenali.', 502);
+    const slim = hari.map((h: any[]) => h.map((e: any) => ({ w: e.local_datetime, d: e.weather_desc, t: e.t, hu: e.hu, ws: e.ws, wd: e.wd, tcc: e.tcc, vs: e.vs_text, img: typeof e.image === 'string' && e.image.startsWith('https://') ? e.image : '' })));
+    const out = { lokasi: { desa: row?.lokasi?.desa, kecamatan: row?.lokasi?.kecamatan, kotkab: row?.lokasi?.kotkab, provinsi: row?.lokasi?.provinsi }, diperbarui: hari[0]?.[0]?.analysis_date || '', hari: slim };
+    const resp = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
+    await cache.put(ck, resp.clone());
+    return resp;
   }
 
   // ---------- CERITA ----------

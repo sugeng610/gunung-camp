@@ -1,7 +1,7 @@
 ---
 const { wide = false, title = 'gunung.camp: info pendakian dan keselamatan gunung', description = 'Panduan pendakian, keselamatan, perlengkapan, dan cerita pendaki Indonesia.', image } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const menu = ['Gunung','Panduan','Artikel','Keselamatan','Wisata','Cerita','Tanya Jawab'];
+const menu = ['Gunung','Panduan','Artikel','Keselamatan','Cuaca','Wisata','Cerita','Tanya Jawab'];
 const slug = (m) => '/' + m.toLowerCase().replace(' ', '-') + '/';
 ---
 <!doctype html>
@@ -37,4 +37,5 @@ const slug = (m) => '/' + m.toLowerCase().replace(' ', '-') + '/';
   .box{background:#fff;border:1px solid #d5dbd2;border-radius:10px;padding:14px;margin:12px 0}.box small{color:#55655c}
   .aturan{background:#fff1d6;border:1px solid #d99a2b;border-radius:10px;padding:12px;font-size:.92rem}
   .tipis{font-size:.85rem;color:#55655c}.link{background:none;color:#1f5c43!important;text-decoration:underline;padding:0}
+  .pilih{background:#fff1d6}.peringatan{background:#fde5df;border:2px solid #a4280f;border-radius:10px;padding:12px;margin:12px 0}
 </style>

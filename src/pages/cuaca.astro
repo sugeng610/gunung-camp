@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import lokasi from '../data/lokasi.json';
+---
+<Base wide title="Cuaca untuk Pendaki | gunung.camp" description="Prakiraan cuaca BMKG 3 hari untuk area basecamp gunung di Indonesia.">
+  <h1>Cuaca untuk Pendaki</h1>
+  <div class="aturan"><strong>Penting:</strong> data ini prakiraan untuk <strong>desa di kaki gunung (area basecamp)</strong>, bukan puncak. Di puncak biasanya lebih dingin, berangin, dan lebih ekstrem. Cek juga status gunung dan izin dari pengelola resmi.</div>
+  <form class="f" id="f">
+    <label>Gunung dan jalur <select id="lok">{lokasi.map(l => <option value={l.adm4} data-z={l.zona}>{l.gunung} · {l.area}</option>)}</select></label>
+    <label>Rencana tanggal pendakian (opsional) <input type="date" id="tgl"></label>
+    <button>Lihat prakiraan</button>
+  </form>
+  <div id="info" class="tipis"></div>
+  <div id="hasil"></div>
+  <p class="tipis">Sumber data: <a href="https://data.bmkg.go.id/prakiraan-cuaca/" rel="noopener">BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)</a>. Prakiraan mencakup 3 hari ke depan dan diperbarui 2 kali sehari.</p>
+  <script is:inline>
+    const f = document.getElementById('f'), lok = document.getElementById('lok'), tgl = document.getElementById('tgl'), hasil = document.getElementById('hasil'), info = document.getElementById('info');
+    tgl.min = new Date().toISOString().slice(0, 10);
+    async function tampil() {
+      hasil.textContent = 'Memuat…'; info.textContent = '';
+      const z = lok.selectedOptions[0].dataset.z;
+      try {
+        const d = await GC.cuaca.muat(lok.value);
+        const pilih = tgl.value;
+        const adaTgl = d.hari.some(h => h[0].w.slice(0, 10) === pilih);
+        info.textContent = d.lokasi.desa + ', ' + d.lokasi.kecamatan + ', ' + d.lokasi.kotkab + ' · diperbarui BMKG: ' + (d.diperbarui || '-') + ' UTC';
+        let t = '';
+        if (pilih && !adaTgl) t += '<div class="aturan">Tanggal <strong>' + GC.cuaca.tglIndo(pilih + ' 00:00') + '</strong> di luar jangkauan. Prakiraan BMKG hanya 3 hari ke depan. Cek lagi tiga hari sebelum berangkat, dan jangan memutuskan berangkat hanya dari prakiraan jauh.</div>';
+        d.hari.forEach(h => {
+          const tg = h[0].w.slice(0, 10), p = tg === pilih;
+          t += '<div class="' + (p ? 'pilih ' : '') + 'box"><h2>' + GC.cuaca.tglIndo(tg + ' 00:00') + (p ? ' (rencana Anda)' : '') + '</h2>' +
+            (GC.cuaca.buruk(h) ? '<div class="peringatan"><strong>Waspada:</strong> ada prakiraan hujan lebat atau petir. Pertimbangkan menunda pendakian dan ikuti arahan pengelola.</div>' : '') + GC.cuaca.tabel(h, z) + '</div>';
+        });
+        hasil.innerHTML = t;
+      } catch (e) { hasil.textContent = e.message; }
+    }
+    f.onsubmit = e => { e.preventDefault(); tampil(); };
+    tampil();
+  </script>
+</Base>

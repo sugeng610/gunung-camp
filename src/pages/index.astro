@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Kartu from '../components/Kartu.astro';
+import lokasi from '../data/lokasi.json';
 import { getCollection } from 'astro:content';
 const list = (await getCollection('artikel', a => !a.data.draft)).sort((a,b) => b.data.tanggal - a.data.tanggal).slice(0,6);
 ---
@@ -8,6 +9,22 @@ const list = (await getCollection('artikel', a => !a.data.draft)).sort((a,b) => 
   <section class="hero"><h1>Semua tentang gunung, dari pendaki untuk pendaki</h1><p>Panduan pendakian, keselamatan, perlengkapan, dan cerita pendaki Indonesia.</p>
     <form action="/cari/"><input name="q" placeholder="Cari artikel…" aria-label="Cari"><button>Cari</button><a class="btn" href="/cerita/">Tulis Cerita</a></form></section>
   <div class="info"><strong>Sebelum mendaki:</strong> cek status gunung, prakiraan cuaca, dan izin resmi. Darurat: Basarnas 115.</div>
+  <h2>Cuaca untuk pendaki</h2>
+  <div class="box"><select id="cl" aria-label="Pilih gunung">{lokasi.map(l => <option value={l.adm4} data-z={l.zona}>{l.gunung} · {l.area}</option>)}</select>
+    <div id="cw">Memuat…</div>
+    <p class="tipis">Prakiraan area basecamp (bukan puncak). Sumber: BMKG. <a href="/cuaca/">Prakiraan 3 hari dan rencana pendakian →</a></p></div>
+  <script is:inline>
+    const cl = document.getElementById('cl'), cw = document.getElementById('cw');
+    async function cuaca() {
+      cw.textContent = 'Memuat…'; const z = cl.selectedOptions[0].dataset.z;
+      try {
+        const d = await GC.cuaca.muat(cl.value), now = GC.cuaca.sekarang(z);
+        const semua = d.hari.flat().filter(e => e.w >= now.slice(0, 13).replace('T', ' ')).slice(0, 4);
+        cw.innerHTML = semua.length ? GC.cuaca.tabel(semua, z) : '<p>Belum ada data.</p>';
+      } catch (e) { cw.textContent = 'Cuaca belum dapat dimuat.'; }
+    }
+    cl.onchange = cuaca; cuaca();
+  </script>
   <h2>Artikel terbaru</h2><ul class="grid">{list.map(a => <Kartu a={a} />)}</ul>
   <p><a href="/artikel/">Lihat semua artikel →</a></p>
   <h2>Segera hadir</h2><p>Profil gunung, cerita pendaki, dan tanya jawab sedang disiapkan.</p>
