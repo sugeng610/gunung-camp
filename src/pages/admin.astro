@@ -5,22 +5,30 @@ import Base from '../layouts/Base.astro';
   <meta slot="head" name="robots" content="noindex">
   <h1>Admin</h1>
   <p><input id="tk" type="password" placeholder="Kata sandi admin"> <button id="masuk">Masuk</button>
-  <select id="tipe"><option>cerita</option><option>tanya</option><option>jawaban</option><option>komentar</option></select>
-  <select id="st"><option value="ditahan">Ditahan</option><option value="disembunyikan">Disembunyikan</option><option value="tayang">Tayang</option></select></p>
+  <select id="st"><option value="perlu">Perlu dicek (ditahan + dilaporkan)</option><option value="ditahan">Ditahan saja</option><option value="disembunyikan">Disembunyikan</option><option value="tayang">Semua yang tayang</option></select></p>
+  <p id="ringkas" class="tipis"></p>
   <div id="out"></div>
   <script is:inline>
-    const out = document.getElementById('out'), tk = document.getElementById('tk');
+    const out = document.getElementById('out'), tk = document.getElementById('tk'), st = document.getElementById('st'), ring = document.getElementById('ringkas');
+    const NAMA = { cerita: 'Cerita', tanya: 'Pertanyaan', jawaban: 'Jawaban', komentar: 'Komentar' };
     tk.value = sessionStorage.getItem('tk') || '';
     const H = () => ({ Authorization: 'Bearer ' + tk.value, 'content-type': 'application/json' });
     async function muat() {
       sessionStorage.setItem('tk', tk.value);
       try {
-        const d = await GC.api('/api/admin/list?tipe=' + tipe.value + '&status=' + st.value, { headers: H() });
-        out.innerHTML = d.length ? d.map(r => '<div class="box"><small>#' + r.id + ' · ' + GC.esc(r.nama || '') + ' · laporan: ' + r.lapor + ' · alasan: ' + GC.esc(r.alasan || '-') + '</small><h3>' + GC.esc(r.judul || '') + '</h3>' + GC.para(r.isi || '') +
-          '<button data-i="' + r.id + '" data-s="tayang">Tayangkan</button> <button data-i="' + r.id + '" data-s="disembunyikan">Sembunyikan</button></div>').join('') : '<p>Kosong.</p>';
-        out.querySelectorAll('button').forEach(b => b.onclick = async () => { await GC.api('/api/admin/set', { method: 'POST', headers: H(), body: JSON.stringify({ tipe: tipe.value, id: Number(b.dataset.i), status: b.dataset.s }) }); muat(); });
+        const d = await GC.api('/api/admin/list?status=' + st.value, { headers: H() });
+        const n = {}; d.forEach(r => n[r.tipe] = (n[r.tipe] || 0) + 1);
+        ring.textContent = 'Jumlah: ' + Object.keys(NAMA).map(k => NAMA[k] + ' ' + (n[k] || 0)).join(' · ') + ' · Total ' + d.length;
+        out.innerHTML = d.length ? d.map(r => '<div class="box"><small><strong>' + NAMA[r.tipe] + '</strong> #' + r.id + ' · ' + GC.esc(r.status) + ' · ' + GC.esc(r.nama || '') + ' · ' + GC.tgl(r.created) + ' · laporan: ' + r.lapor + '<br>alasan saringan: ' + GC.esc(r.alasan || '-') + '</small>' +
+          (r.judul ? '<h3>' + GC.esc(r.judul) + '</h3>' : '') + GC.para(r.isi || '') +
+          (r.tipe === 'cerita' ? '<p class="tipis"><a href="/cerita/baca/?id=' + r.id + '" target="_blank">Lihat halaman cerita</a></p>' : '') +
+          '<button data-t="' + r.tipe + '" data-i="' + r.id + '" data-s="tayang">Tayangkan</button> <button data-t="' + r.tipe + '" data-i="' + r.id + '" data-s="disembunyikan">Sembunyikan</button></div>').join('') : '<p>Tidak ada yang perlu dicek.</p>';
+        out.querySelectorAll('button').forEach(b => b.onclick = async () => {
+          await GC.api('/api/admin/set', { method: 'POST', headers: H(), body: JSON.stringify({ tipe: b.dataset.t, id: Number(b.dataset.i), status: b.dataset.s }) }); muat();
+        });
       } catch (e) { out.textContent = e.message; }
     }
-    document.getElementById('masuk').onclick = muat; tipe.onchange = muat; st.onchange = muat;
+    document.getElementById('masuk').onclick = muat; st.onchange = muat;
+    if (tk.value) muat();
   </script>
 </Base>

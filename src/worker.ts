@@ -65,11 +65,18 @@ async function route(req: Request, env: any): Promise<Response> {
   if (p.startsWith('/api/admin/')) {
     if (!env.ADMIN_TOKEN || req.headers.get('Authorization') !== `Bearer ${env.ADMIN_TOKEN}`) return err('Tidak diizinkan', 401);
     if (p === '/api/admin/list') {
-      const t = TABEL[u.searchParams.get('tipe') || ''];
-      const st = clean(u.searchParams.get('status'), 20) || 'ditahan';
-      if (!t) return err('Tipe salah');
-      const q = await env.DB.prepare(`SELECT *, (SELECT COUNT(*) FROM laporan l WHERE l.tipe='${t}' AND l.ref_id=${t}.id) AS lapor FROM ${t} WHERE status=? ORDER BY id DESC LIMIT 50`).bind(st).all();
-      return J(q.results);
+      const st = clean(u.searchParams.get('status'), 20) || 'perlu';
+      const hasil: any[] = [];
+      for (const t of Object.values(TABEL) as string[]) {
+        const cond = st === 'perlu'
+          ? `(status='ditahan' OR (status='tayang' AND (SELECT COUNT(*) FROM laporan l WHERE l.tipe='${t}' AND l.ref_id=${t}.id)>0))`
+          : 'status=?';
+        const stmt = env.DB.prepare(`SELECT *, (SELECT COUNT(*) FROM laporan l WHERE l.tipe='${t}' AND l.ref_id=${t}.id) AS lapor FROM ${t} WHERE ${cond} ORDER BY id DESC LIMIT 50`);
+        const r = await (st === 'perlu' ? stmt : stmt.bind(st)).all();
+        for (const x of r.results as any[]) hasil.push({ ...x, tipe: t });
+      }
+      hasil.sort((x, y) => y.created - x.created);
+      return J(hasil);
     }
     if (p === '/api/admin/set' && m === 'POST') {
       const b = await jsonBody(req); const t = TABEL[b.tipe];
