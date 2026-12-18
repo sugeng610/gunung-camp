@@ -13,7 +13,7 @@ const slug = (m) => '/' + m.toLowerCase().replace(' ', '-') + '/';
 <body>
 <header><a class="logo" href="/">gunung.camp</a><form action="/cari/" role="search"><input name="q" placeholder="Cari artikel…" aria-label="Cari"><button>Cari</button></form><nav>{menu.map(m => <a href={slug(m)}>{m}</a>)}</nav><a class="btn" href="/cerita/">Tulis Cerita</a></header>
 <main style={wide ? "max-width:1080px" : ""}><slot /></main>
-<footer>Darurat di gunung: Basarnas 115</footer>
+<footer>Darurat di gunung: Basarnas 115<br><small><a href="/syarat/">Syarat &amp; Ketentuan</a> · <a href="/privasi/">Kebijakan Privasi</a> · <a href="/pengaduan/">Pengaduan</a> · gunung.camp</small></footer>
 </body></html>
 <style is:global>
   body{margin:0;font-family:system-ui,sans-serif;line-height:1.6;background:#f3f5f4;color:#14201b}
