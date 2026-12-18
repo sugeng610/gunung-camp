@@ -130,7 +130,7 @@ async function route(req: Request, env: any): Promise<Response> {
     if (!entri.length) return err('Format data BMKG tidak dikenali.', 502);
     entri.sort((x, y) => String(x.local_datetime).localeCompare(String(y.local_datetime)));
     const per: any = {};
-    for (const e of entri) (per[String(e.local_datetime).slice(0, 10)] ||= []).push({ w: e.local_datetime, d: e.weather_desc, t: e.t, hu: e.hu, ws: e.ws, wd: e.wd, tcc: e.tcc, vs: e.vs_text, img: typeof e.image === 'string' && e.image.startsWith('https://') ? e.image : '' });
+    for (const e of entri) (per[String(e.local_datetime).slice(0, 10)] ||= []).push({ w: e.local_datetime, d: e.weather_desc, t: e.t, hu: e.hu, ws: e.ws, wd: e.wd, tcc: e.tcc, vs: e.vs_text ?? e.vs ?? '', img: typeof e.image === 'string' && e.image.startsWith('https://') ? e.image : '' });
     const hari = Object.keys(per).sort().map(k => per[k]);
     const out = { lokasi: { desa: lok?.desa, kecamatan: lok?.kecamatan, kotkab: lok?.kotkab, provinsi: lok?.provinsi }, diperbarui: entri[0]?.analysis_date || '', hari };
     const resp = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
