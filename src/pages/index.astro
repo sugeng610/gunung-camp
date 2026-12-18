@@ -27,5 +27,7 @@ const list = (await getCollection('artikel', a => !a.data.draft)).sort((a,b) => 
   </script>
   <h2>Artikel terbaru</h2><ul class="grid">{list.map(a => <Kartu a={a} />)}</ul>
   <p><a href="/artikel/">Lihat semua artikel →</a></p>
-  <h2>Segera hadir</h2><p>Profil gunung, cerita pendaki, dan tanya jawab sedang disiapkan.</p>
+  <h2>Dari komunitas pendaki</h2>
+  <ul class="grid"><li class="kartu"><a href="/cerita/"><div><small>CERITA</small><h3>Baca dan tulis pengalaman pendakian</h3></div></a></li>
+  <li class="kartu"><a href="/tanya-jawab/"><div><small>TANYA JAWAB</small><h3>Tanya atau bantu jawab pertanyaan pendaki lain</h3></div></a></li></ul>
 </Base>
