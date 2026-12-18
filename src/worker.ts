@@ -112,10 +112,22 @@ async function route(req: Request, env: any): Promise<Response> {
     const cache = (caches as any).default; const ck = new Request('https://cache.gunung.camp/cuaca/' + adm4);
     const hit = await cache.match(ck);
     if (hit) return hit;
-    const headers = { 'user-agent': 'Mozilla/5.0 (compatible; gunung.camp/1.0)', accept: 'application/json' };
-    let r = await fetch('https://www.bmkg.go.id/publik/cuaca/' + adm4, { headers });
-    if (!r.ok) r = await fetch('https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=' + adm4, { headers });
-    if (!r.ok) return err(`Data BMKG belum dapat diambil (kode ${r.status}). Coba lagi nanti.`, 502);
+    const headers: any = { 'user-agent': 'Mozilla/5.0 (compatible; gunung.camp/1.0)', accept: 'application/json' };
+    const sk = new Request('https://cache.gunung.camp/cuaca-lama/' + adm4);
+    const ambil = async () => {
+      for (let i = 0; i < 2; i++) {
+        let x = await fetch('https://www.bmkg.go.id/publik/cuaca/' + adm4, { headers }).catch(() => null);
+        if (!x || !x.ok) x = await fetch('https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=' + adm4, { headers }).catch(() => null);
+        if (x && x.ok) return x;
+      }
+      return null;
+    };
+    const r = await ambil();
+    if (!r) {
+      const lama = await cache.match(sk);
+      if (lama) return lama;
+      return err('Data BMKG belum dapat diambil. Coba lagi nanti.', 502);
+    }
     const j: any = await r.json().catch(() => null);
     // Cari semua data prakiraan di mana pun posisinya, supaya tahan terhadap perubahan susunan JSON.
     const entri: any[] = []; let lok: any = null;
@@ -135,6 +147,7 @@ async function route(req: Request, env: any): Promise<Response> {
     const out = { lokasi: { desa: lok?.desa, kecamatan: lok?.kecamatan, kotkab: lok?.kotkab, provinsi: lok?.provinsi }, diperbarui: entri[0]?.analysis_date || '', hari };
     const resp = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
     await cache.put(ck, resp.clone());
+    await cache.put(sk, new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=43200' } }));
     return resp;
   }
 

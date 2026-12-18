@@ -36,6 +36,9 @@ GC.cuaca = {
   tglIndo: s => new Date(s.slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }),
   vs(v) { if (v === '' || v == null) return '-'; if (typeof v === 'number') return (v >= 100 ? Math.round(v / 100) / 10 : v) + ' km'; return GC.esc(v) + (/km|m$/i.test(String(v)) ? '' : ' km'); },
   buruk: h => h.some(e => /petir|lebat/i.test(e.d || '')),
-  baris: (e, z) => '<tr><td>' + e.w.slice(11, 16) + ' ' + z + '</td><td>' + (e.img ? '<img src="' + GC.esc(e.img) + '" alt="" width="24" height="24" style="vertical-align:middle;border-radius:0"> ' : '') + GC.esc(e.d) + '</td><td>' + e.t + '°C</td><td>' + e.hu + '%</td><td>' + e.ws + ' km/j ' + GC.esc(e.wd || '') + '</td><td>' + GC.cuaca.vs(e.vs) + '</td></tr>',
-  tabel: (rows, z) => '<table><thead><tr><th>Jam</th><th>Cuaca</th><th>Suhu</th><th>Lembap</th><th>Angin</th><th>Jarak pandang</th></tr></thead><tbody>' + rows.map(e => GC.cuaca.baris(e, z)).join('') + '</tbody></table>'
+  baris: (e, z, vs) => '<tr><td>' + e.w.slice(11, 16) + ' ' + z + '</td><td>' + (e.img ? '<img src="' + GC.esc(e.img) + '" alt="" width="24" height="24" style="vertical-align:middle;border-radius:0"> ' : '') + GC.esc(e.d) + '</td><td>' + e.t + '°C</td><td>' + e.hu + '%</td><td>' + e.ws + ' km/j ' + GC.esc(e.wd || '') + '</td><td>' + (e.tcc != null ? e.tcc + '%' : '-') + '</td>' + (vs ? '<td>' + GC.cuaca.vs(e.vs) + '</td>' : '') + '</tr>',
+  tabel(rows, z) {
+    const vs = rows.some(e => e.vs !== '' && e.vs != null);
+    return '<table><thead><tr><th>Jam</th><th>Cuaca</th><th>Suhu</th><th>Lembap</th><th>Angin</th><th>Awan</th>' + (vs ? '<th>Jarak pandang</th>' : '') + '</tr></thead><tbody>' + rows.map(e => GC.cuaca.baris(e, z, vs)).join('') + '</tbody></table>';
+  }
 };
