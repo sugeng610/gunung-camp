@@ -12,18 +12,23 @@ const list = (await getCollection('artikel', a => !a.data.draft)).sort((a,b) => 
   <h2>Cuaca untuk pendaki</h2>
   <div class="box"><select id="cl" aria-label="Pilih gunung">{lokasi.map(l => <option value={l.adm4} data-z={l.zona}>{l.gunung} · {l.area}</option>)}</select>
     <div id="cw">Memuat…</div>
-    <p class="tipis">Prakiraan area basecamp (bukan puncak). Sumber: BMKG. <a href="/cuaca/">Prakiraan 3 hari dan rencana pendakian →</a></p></div>
+    <p class="tipis">Prakiraan area basecamp (bukan puncak). Sumber: BMKG. <a href="/cuaca/">Prakiraan 3 hari dan rencana pendakian →</a></p>
+    <div class="cari-wil"><strong>Gunung atau desa lain? Cari lewat wilayah</strong>
+      <div class="wil"><select id="sp"><option value="">Provinsi…</option></select><select id="sk" disabled><option value="">Kabupaten/Kota…</option></select><select id="sc" disabled><option value="">Kecamatan…</option></select><select id="sd" disabled><option value="">Desa/Kelurahan…</option></select></div>
+    </div></div>
   <script is:inline>
     const cl = document.getElementById('cl'), cw = document.getElementById('cw');
-    async function cuaca() {
-      cw.textContent = 'Memuat…'; const z = cl.selectedOptions[0].dataset.z;
+    async function cuaca(adm4, z) {
+      cw.textContent = 'Memuat…';
       try {
-        const d = await GC.cuaca.muat(cl.value), now = GC.cuaca.sekarang(z);
-        const semua = d.hari.flat().filter(e => e.w >= now.slice(0, 13).replace('T', ' ')).slice(0, 4);
-        cw.innerHTML = semua.length ? GC.cuaca.tabel(semua, z) : '<p>Belum ada data.</p>';
-      } catch (e) { cw.textContent = 'Cuaca belum dapat dimuat.'; }
+        const d = await GC.cuaca.muat(adm4), now = GC.cuaca.sekarang(z);
+        const semua = d.hari.flat().filter(e => e.w >= now.slice(0, 13)).slice(0, 4);
+        cw.innerHTML = '<p class="tipis">' + GC.esc([d.lokasi.desa, d.lokasi.kecamatan, d.lokasi.kotkab].filter(Boolean).join(', ')) + '</p>' + (semua.length ? GC.cuaca.tabel(semua, z) : '<p>Belum ada data.</p>');
+      } catch (e) { cw.textContent = e.message || 'Cuaca belum dapat dimuat.'; }
     }
-    cl.onchange = cuaca; cuaca();
+    cl.onchange = () => { ['sp', 'sk', 'sc', 'sd'].forEach(i => document.getElementById(i).value = ''); cuaca(cl.value, cl.selectedOptions[0].dataset.z); };
+    GC.wilayah.pasang(document.getElementById('sp'), document.getElementById('sk'), document.getElementById('sc'), document.getElementById('sd'), (kode, z) => cuaca(kode, z));
+    cuaca(cl.value, cl.selectedOptions[0].dataset.z);
   </script>
   <h2>Artikel terbaru</h2><ul class="grid">{list.map(a => <Kartu a={a} />)}</ul>
   <p><a href="/artikel/">Lihat semua artikel →</a></p>

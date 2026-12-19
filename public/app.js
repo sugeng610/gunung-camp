@@ -42,3 +42,17 @@ GC.cuaca = {
     return '<table><thead><tr><th>Jam</th><th>Cuaca</th><th>Suhu</th><th>Lembap</th><th>Angin</th><th>Awan</th>' + (vs ? '<th>Jarak pandang</th>' : '') + '</tr></thead><tbody>' + rows.map(e => GC.cuaca.baris(e, z, vs)).join('') + '</tbody></table>';
   }
 };
+
+GC.wilayah = {
+  zona: p => ['81', '82', '91', '92', '93', '94', '95', '96'].includes(p) ? 'WIT' : ['51', '52', '53', '63', '64', '65', '71', '72', '73', '74', '75', '76'].includes(p) ? 'WITA' : 'WIB',
+  isi(sel, arr, label) { sel.innerHTML = '<option value="">' + label + '</option>' + arr.map(x => '<option value="' + x[0] + '">' + GC.esc(x[1]) + '</option>').join(''); sel.disabled = !arr.length; },
+  async pasang(sp, sk, sc, sd, onDesa) {
+    const W = GC.wilayah; let wil = [];
+    W.isi(sp, await (await fetch('/wilayah/prov.json')).json(), 'Provinsi…');
+    sp.onchange = async () => { W.isi(sk, [], 'Kabupaten/Kota…'); W.isi(sc, [], 'Kecamatan…'); W.isi(sd, [], 'Desa/Kelurahan…'); if (!sp.value) return;
+      wil = await (await fetch('/wilayah/' + sp.value + '.json')).json(); W.isi(sk, wil.map(k => [k[0], k[1]]), 'Kabupaten/Kota…'); };
+    sk.onchange = () => { W.isi(sc, [], 'Kecamatan…'); W.isi(sd, [], 'Desa/Kelurahan…'); const k = wil.find(x => x[0] === sk.value); if (k) W.isi(sc, k[2].map(c => [c[0], c[1]]), 'Kecamatan…'); };
+    sc.onchange = () => { W.isi(sd, [], 'Desa/Kelurahan…'); const k = wil.find(x => x[0] === sk.value), c = k && k[2].find(x => x[0] === sc.value); if (c) W.isi(sd, c[2], 'Desa/Kelurahan…'); };
+    sd.onchange = () => { if (sd.value) onDesa(sd.value, W.zona(sd.value.slice(0, 2))); };
+  }
+};
