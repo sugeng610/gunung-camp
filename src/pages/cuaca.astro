@@ -2,12 +2,19 @@
 import Base from '../layouts/Base.astro';
 import lokasi from '../data/lokasi.json';
 ---
-<Base wide title="Cuaca untuk Pendaki | gunung.camp" description="Prakiraan cuaca BMKG 3 hari untuk area basecamp gunung di Indonesia.">
+<Base wide title="Cuaca untuk Pendaki | gunung.camp" description="Prakiraan cuaca BMKG 3 hari untuk area basecamp gunung dan desa di seluruh Indonesia.">
   <h1>Cuaca untuk Pendaki</h1>
   <div class="aturan"><strong>Penting:</strong> data ini prakiraan untuk <strong>desa di kaki gunung (area basecamp)</strong>, bukan puncak. Di puncak biasanya lebih dingin, berangin, dan lebih ekstrem. Cek juga status gunung dan izin dari pengelola resmi.</div>
   <form class="f" id="f">
-    <label>Gunung dan jalur <select id="lok">{lokasi.map(l => <option value={l.adm4} data-z={l.zona}>{l.gunung} · {l.area}</option>)}</select></label>
     <label>Rencana tanggal pendakian (opsional) <input type="date" id="tgl"></label>
+    <label>Gunung populer <select id="lok"><option value="">Pilih gunung dan jalur…</option>{lokasi.map(l => <option value={l.adm4} data-z={l.zona}>{l.gunung} · {l.area}</option>)}</select></label>
+    <details id="cari"><summary>Gunung atau desa lain? Cari lewat wilayah</summary>
+      <p class="tipis">Pilih desa terdekat dengan basecamp.</p>
+      <select id="sp"><option value="">Provinsi…</option></select>
+      <select id="sk" disabled><option value="">Kabupaten/Kota…</option></select>
+      <select id="sc" disabled><option value="">Kecamatan…</option></select>
+      <select id="sd" disabled><option value="">Desa/Kelurahan…</option></select>
+    </details>
     <button>Lihat prakiraan</button>
   </form>
   <div id="info" class="tipis"></div>
@@ -15,15 +22,28 @@ import lokasi from '../data/lokasi.json';
   <p class="tipis">Sumber data: <a href="https://www.bmkg.go.id/data/prakiraan-cuaca" rel="noopener">BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)</a>. Prakiraan mencakup 3 hari ke depan dan diperbarui 2 kali sehari.</p>
   <script is:inline>
     const f = document.getElementById('f'), lok = document.getElementById('lok'), tgl = document.getElementById('tgl'), hasil = document.getElementById('hasil'), info = document.getElementById('info');
+    const sp = document.getElementById('sp'), sk = document.getElementById('sk'), sc = document.getElementById('sc'), sd = document.getElementById('sd');
     tgl.min = new Date().toISOString().slice(0, 10);
+    const zonaProv = p => ['81', '82', '91', '92', '93', '94', '95', '96'].includes(p) ? 'WIT' : ['51', '52', '53', '63', '64', '65', '71', '72', '73', '74', '75', '76'].includes(p) ? 'WITA' : 'WIB';
+    function isi(sel, arr, label) { sel.innerHTML = '<option value="">' + label + '</option>' + arr.map(a => '<option value="' + a[0] + '">' + GC.esc(a[1]) + '</option>').join(''); sel.disabled = !arr.length; }
+    let wil = [];
+    fetch('/wilayah/prov.json').then(r => r.json()).then(p => isi(sp, p, 'Provinsi…'));
+    sp.onchange = async () => { isi(sk, [], 'Kabupaten/Kota…'); isi(sc, [], 'Kecamatan…'); isi(sd, [], 'Desa/Kelurahan…'); if (!sp.value) return;
+      wil = await (await fetch('/wilayah/' + sp.value + '.json')).json(); isi(sk, wil.map(k => [k[0], k[1]]), 'Kabupaten/Kota…'); };
+    sk.onchange = () => { isi(sc, [], 'Kecamatan…'); isi(sd, [], 'Desa/Kelurahan…'); const k = wil.find(x => x[0] === sk.value); if (k) isi(sc, k[2].map(c => [c[0], c[1]]), 'Kecamatan…'); };
+    sc.onchange = () => { isi(sd, [], 'Desa/Kelurahan…'); const k = wil.find(x => x[0] === sk.value), c = k && k[2].find(x => x[0] === sc.value); if (c) isi(sd, c[2], 'Desa/Kelurahan…'); };
+    sd.onchange = () => { if (sd.value) lok.value = ''; };
+    lok.onchange = () => { if (lok.value) sd.value = ''; };
     async function tampil() {
+      const adm4 = sd.value || lok.value;
+      if (!adm4) { hasil.innerHTML = '<p>Pilih gunung populer atau cari desa lewat wilayah.</p>'; return; }
+      const z = sd.value ? zonaProv(sd.value.slice(0, 2)) : lok.selectedOptions[0].dataset.z;
       hasil.textContent = 'Memuat…'; info.textContent = '';
-      const z = lok.selectedOptions[0].dataset.z;
       try {
-        const d = await GC.cuaca.muat(lok.value);
+        const d = await GC.cuaca.muat(adm4);
         const pilih = tgl.value;
         const adaTgl = d.hari.some(h => h[0].w.slice(0, 10) === pilih);
-        info.textContent = d.lokasi.desa + ', ' + d.lokasi.kecamatan + ', ' + d.lokasi.kotkab + ' · diperbarui BMKG: ' + (d.diperbarui || '-') + ' UTC';
+        info.textContent = [d.lokasi.desa, d.lokasi.kecamatan, d.lokasi.kotkab].filter(Boolean).join(', ') + ' · diperbarui BMKG: ' + (d.diperbarui || '-');
         let t = '';
         if (pilih && !adaTgl) t += '<div class="aturan">Tanggal <strong>' + GC.cuaca.tglIndo(pilih + ' 00:00') + '</strong> di luar jangkauan. Prakiraan BMKG hanya 3 hari ke depan. Cek lagi tiga hari sebelum berangkat, dan jangan memutuskan berangkat hanya dari prakiraan jauh.</div>';
         d.hari.forEach(h => {
@@ -35,6 +55,6 @@ import lokasi from '../data/lokasi.json';
       } catch (e) { hasil.textContent = e.message; }
     }
     f.onsubmit = e => { e.preventDefault(); tampil(); };
-    tampil();
+    lok.value = lok.options[1].value; tampil();
   </script>
 </Base>

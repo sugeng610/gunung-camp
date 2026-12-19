@@ -108,10 +108,17 @@ async function route(req: Request, env: any): Promise<Response> {
   // ---------- CUACA (BMKG) ----------
   if (p === '/api/cuaca' && m === 'GET') {
     const adm4 = clean(u.searchParams.get('adm4'), 20);
-    if (!(LOKASI as any[]).some(l => l.adm4 === adm4)) return err('Lokasi tidak dikenal');
+    if (!/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/.test(adm4)) return err('Kode lokasi tidak valid');
     const cache = (caches as any).default; const ck = new Request('https://cache.gunung.camp/cuaca/' + adm4);
     const hit = await cache.match(ck);
     if (hit) return hit;
+    // Batasi permintaan baru ke BMKG per pengunjung (jika tabel tersedia), supaya server tidak diblokir BMKG.
+    try {
+      const n: any = await env.DB.prepare('SELECT COUNT(*) c FROM cuaca_req WHERE ip_hash=? AND created>?').bind(ip, Date.now() - 6e4).first();
+      if (n.c >= 12) return err('Terlalu banyak permintaan cuaca. Tunggu satu menit.', 429);
+      await env.DB.prepare('INSERT INTO cuaca_req (ip_hash, created) VALUES (?,?)').bind(ip, Date.now()).run();
+      await env.DB.prepare('DELETE FROM cuaca_req WHERE created<?').bind(Date.now() - 36e5).run();
+    } catch (e) { /* tabel belum dibuat: lanjut tanpa batas */ }
     const headers: any = { 'user-agent': 'Mozilla/5.0 (compatible; gunung.camp/1.0)', accept: 'application/json' };
     const sk = new Request('https://cache.gunung.camp/cuaca-lama/' + adm4);
     const ambil = async () => {
