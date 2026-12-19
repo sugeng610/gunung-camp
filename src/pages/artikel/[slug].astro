@@ -18,7 +18,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: a.d
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
   <p><a href="/artikel/">Artikel</a> · {a.data.kategori} · {a.data.tanggal.toLocaleDateString('id-ID', { dateStyle: 'long' })}</p>
   <h1>{a.data.judul}</h1>
-  {['Keselamatan', 'Kesehatan & Fisik'].includes(a.data.kategori) && <div class="aturan"><strong>Catatan:</strong> artikel ini disusun dengan bantuan AI dari sumber yang tercantum di bagian akhir, bersifat umum, dan bukan pengganti petugas medis atau tim penyelamat. Dalam keadaan darurat hubungi Basarnas 115.</div>}
+  {['Keselamatan', 'Kesehatan & Fisik'].includes(a.data.kategori) && <div class="aturan"><strong>Catatan:</strong> artikel ini disusun dengan bantuan AI, berisi pengetahuan umum tentang pencegahan dan tanda bahaya, dan bukan pengganti petugas medis atau tim penyelamat. Tidak ada instruksi pengobatan di sini. Untuk penanganan, hubungi tenaga medis atau pengelola gunung. Dalam keadaan darurat hubungi Basarnas 115.</div>}
   {a.data.foto && <img src={a.data.foto} alt={a.data.judul}>}
   <Content />
   <Komentar tipe="artikel" ref={a.id} />
