@@ -31,6 +31,8 @@ const list = (await getCollection('artikel', a => !a.data.draft)).sort((a,b) => 
     GC.wilayah.pasang(document.getElementById('sp'), document.getElementById('sk'), document.getElementById('sc'), document.getElementById('sd'), (kode, z) => cuaca(kode, z));
     cuaca(cl.value, cl.selectedOptions[0].dataset.z);
   </script>
+  <h2>Jelajahi gunung</h2>
+  <p>{gunung.slice(0, 12).map(g => <a class="btn" style="display:inline-block;margin:4px 4px 4px 0" href={`/gunung/${g.id}/`}>{g.nama}</a>)} <a href="/gunung/">Lihat semua {gunung.length} gunung →</a></p>
   <h2>Artikel terbaru</h2><ul class="grid">{list.map(a => <Kartu a={a} />)}</ul>
   <p><a href="/artikel/">Lihat semua artikel →</a></p>
   <h2>Dari komunitas pendaki</h2>

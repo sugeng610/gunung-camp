@@ -669,5 +669,138 @@
     "zona": "WITA"
    }
   ]
+ },
+ {
+  "id": "latimojong",
+  "nama": "Latimojong",
+  "wilayah": "Sulawesi Selatan",
+  "pulau": "Sulawesi",
+  "kata": [
+   "latimojong",
+   "rantemario"
+  ],
+  "cari": [
+   "Latimojong"
+  ],
+  "api": false,
+  "wiki": "Gunung Latimojong",
+  "jalur": [
+   {
+    "nama": "Latimojong via Desa Latimojong",
+    "area": "Latimojong, Enrekang",
+    "adm4": "73.16.10.2003",
+    "zona": "WITA"
+   }
+  ]
+ },
+ {
+  "id": "dempo",
+  "nama": "Dempo",
+  "wilayah": "Sumatera Selatan",
+  "pulau": "Sumatera",
+  "kata": [
+   "dempo"
+  ],
+  "cari": [
+   "Dempo"
+  ],
+  "api": true,
+  "wiki": "Gunung Dempo",
+  "jalur": [
+   {
+    "nama": "Dempo via Pagar Alam",
+    "area": "Gunung Dempo, Pagar Alam",
+    "adm4": "16.72.02.1005",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "singgalang",
+  "nama": "Singgalang",
+  "wilayah": "Sumatera Barat",
+  "pulau": "Sumatera",
+  "kata": [
+   "singgalang"
+  ],
+  "cari": [
+   "Singgalang"
+  ],
+  "api": true,
+  "wiki": "Gunung Singgalang",
+  "jalur": [
+   {
+    "nama": "Singgalang via Pandai Sikek",
+    "area": "Pandai Sikek, Tanah Datar",
+    "adm4": "13.04.01.2008",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "marapi",
+  "nama": "Marapi",
+  "wilayah": "Sumatera Barat",
+  "pulau": "Sumatera",
+  "kata": [
+   "marapi"
+  ],
+  "cari": [
+   "Marapi"
+  ],
+  "api": true,
+  "wiki": "Gunung Marapi",
+  "jalur": [
+   {
+    "nama": "Marapi via Koto Baru",
+    "area": "Koto Baru, Tanah Datar",
+    "adm4": "13.04.01.2009",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "seulawah-agam",
+  "nama": "Seulawah Agam",
+  "wilayah": "Aceh",
+  "pulau": "Sumatera",
+  "kata": [
+   "seulawah"
+  ],
+  "cari": [
+   "Seulawah"
+  ],
+  "api": true,
+  "wiki": "Gunung Seulawah Agam",
+  "jalur": [
+   {
+    "nama": "Seulawah Agam via Lamteuba",
+    "area": "Lamteuba Droe, Aceh Besar",
+    "adm4": "11.06.04.2022",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "mutis",
+  "nama": "Mutis",
+  "wilayah": "Nusa Tenggara Timur",
+  "pulau": "Bali dan Nusa Tenggara",
+  "kata": [
+   "mutis"
+  ],
+  "cari": [
+   "Mutis"
+  ],
+  "api": false,
+  "wiki": "Gunung Mutis",
+  "jalur": [
+   {
+    "nama": "Mutis via Fatumnasi",
+    "area": "Fatumnasi, Timor Tengah Selatan",
+    "adm4": "53.02.12.2004",
+    "zona": "WITA"
+   }
+  ]
  }
 ]

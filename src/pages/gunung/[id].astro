@@ -46,8 +46,8 @@ try {
   <p><a href="/gunung/">← Semua gunung</a></p>
   <h1>{g.nama}</h1>
   <p class="tipis">{g.wilayah}</p>
-  <div class="aturan"><strong>Sebelum berangkat:</strong> prakiraan di bawah untuk <strong>desa di kaki gunung</strong>, bukan puncak. Periksa juga izin dan status pendakian dari pengelola resmi.
-    {g.api && <> Status aktivitas gunung api: <a href="https://magma.esdm.go.id/" rel="noopener" target="_blank">MAGMA Indonesia (PVMBG)</a>.</>} Darurat: Basarnas 115.</div>
+  <div class="aturan"><strong>Sebelum berangkat:</strong> prakiraan di bawah untuk <strong>desa di kaki gunung</strong>, bukan puncak. Periksa juga izin dan status pendakian dari pengelola resmi. Darurat: Basarnas 115.
+    {g.api && <><br><br><strong>Status gunung api:</strong> tingkat aktivitas (Level I Normal, II Waspada, III Siaga, IV Awas) ditetapkan resmi oleh PVMBG dan bisa berubah cepat. <a href="https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas" rel="noopener" target="_blank">Cek status terbaru {g.nama} di MAGMA Indonesia</a> sebelum berangkat. Jalur dapat ditutup dan radius larangan berlaku saat status meningkat.</>}</div>
 
   {tentang && <><h2>Tentang {g.nama}</h2>{tentang.paragraf.map((t: string) => <p>{t}</p>)}<p class="tipis">Sumber: <a href={tentang.url} rel="noopener" target="_blank">Wikipedia bahasa Indonesia</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>.</p></>}
 
