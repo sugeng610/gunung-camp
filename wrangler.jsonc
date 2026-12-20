@@ -1,7 +1,7 @@
 {
   "name": "gunung-camp",
   "main": "src/worker.ts",
-    "triggers": { "crons": ["*/30 * * * *"] },
+  "triggers": { "crons": ["*/30 * * * *"] },
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist", "run_worker_first": ["/api/*", "/foto/*"] },
   "d1_databases": [{ "binding": "DB", "database_name": "gunung-camp", "database_id": "aae69572-8d5f-4db4-8283-24a5afd7f51b" }],
