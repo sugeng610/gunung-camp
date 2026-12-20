@@ -17,7 +17,9 @@
     "adm4": "35.08.12.2012",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Semeru"
  },
  {
   "id": "bromo",
@@ -37,7 +39,9 @@
     "adm4": "35.13.01.2001",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Bromo"
  },
  {
   "id": "arjuno-welirang",
@@ -59,7 +63,9 @@
     "adm4": "35.14.10.2001",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Arjuno"
  },
  {
   "id": "rinjani",
@@ -85,7 +91,9 @@
     "adm4": "52.08.04.2006",
     "zona": "WITA"
    }
-  ]
+  ],
+  "pulau": "Bali dan Nusa Tenggara",
+  "wiki": "Gunung Rinjani"
  },
  {
   "id": "merbabu-merapi",
@@ -107,7 +115,9 @@
     "adm4": "33.09.01.2007",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Merbabu"
  },
  {
   "id": "sindoro",
@@ -127,7 +137,9 @@
     "adm4": "33.23.17.2001",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Sindoro"
  },
  {
   "id": "prau",
@@ -149,7 +161,9 @@
     "adm4": "33.07.13.1008",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Prau"
  },
  {
   "id": "slamet",
@@ -169,7 +183,9 @@
     "adm4": "33.03.10.2002",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Slamet"
  },
  {
   "id": "lawu",
@@ -195,7 +211,9 @@
     "adm4": "35.20.07.1013",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Lawu"
  },
  {
   "id": "ciremai",
@@ -221,7 +239,9 @@
     "adm4": "32.08.18.2009",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Ciremai"
  },
  {
   "id": "gede-pangrango",
@@ -249,7 +269,9 @@
     "adm4": "32.03.28.2002",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Gede"
  },
  {
   "id": "salak",
@@ -269,7 +291,9 @@
     "adm4": "32.01.17.2005",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Jawa",
+  "wiki": "Gunung Salak"
  },
  {
   "id": "kerinci",
@@ -289,7 +313,9 @@
     "adm4": "15.01.09.2012",
     "zona": "WIB"
    }
-  ]
+  ],
+  "pulau": "Sumatera",
+  "wiki": "Gunung Kerinci"
  },
  {
   "id": "agung",
@@ -307,6 +333,339 @@
     "nama": "Agung via Besakih",
     "area": "Besakih, Karangasem",
     "adm4": "51.07.01.2004",
+    "zona": "WITA"
+   }
+  ],
+  "pulau": "Bali dan Nusa Tenggara",
+  "wiki": "Gunung Agung"
+ },
+ {
+  "id": "raung",
+  "nama": "Raung",
+  "wilayah": "Jawa Timur",
+  "pulau": "Jawa",
+  "kata": [
+   "raung"
+  ],
+  "cari": [
+   "Raung"
+  ],
+  "api": true,
+  "wiki": "Gunung Raung",
+  "jalur": [
+   {
+    "nama": "Raung via Kalibaru",
+    "area": "Kalibarukulon, Banyuwangi",
+    "adm4": "35.10.11.2001",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "argopuro",
+  "nama": "Argopuro",
+  "wilayah": "Jawa Timur",
+  "pulau": "Jawa",
+  "kata": [
+   "argopuro"
+  ],
+  "cari": [
+   "Argopuro"
+  ],
+  "api": false,
+  "wiki": "Gunung Argopuro",
+  "jalur": [
+   {
+    "nama": "Argopuro via Baderan",
+    "area": "Baderan, Situbondo",
+    "adm4": "35.12.15.2005",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "penanggungan",
+  "nama": "Penanggungan",
+  "wilayah": "Jawa Timur",
+  "pulau": "Jawa",
+  "kata": [
+   "penanggungan"
+  ],
+  "cari": [
+   "Penanggungan"
+  ],
+  "api": false,
+  "wiki": "Gunung Penanggungan",
+  "jalur": [
+   {
+    "nama": "Penanggungan via Tamiajeng",
+    "area": "Tamiajeng, Mojokerto",
+    "adm4": "35.16.04.2004",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "ijen",
+  "nama": "Ijen",
+  "wilayah": "Jawa Timur",
+  "pulau": "Jawa",
+  "kata": [
+   "ijen"
+  ],
+  "cari": [
+   "Ijen"
+  ],
+  "api": true,
+  "wiki": "Gunung Ijen",
+  "jalur": [
+   {
+    "nama": "Ijen via Licin",
+    "area": "Tamansari, Banyuwangi",
+    "adm4": "35.10.24.2008",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "sumbing",
+  "nama": "Sumbing",
+  "wilayah": "Jawa Tengah",
+  "pulau": "Jawa",
+  "kata": [
+   "sumbing"
+  ],
+  "cari": [
+   "Sumbing"
+  ],
+  "api": true,
+  "wiki": "Gunung Sumbing",
+  "jalur": [
+   {
+    "nama": "Sumbing via Garung",
+    "area": "Garung, Wonosobo",
+    "adm4": "33.07.12.1005",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "muria",
+  "nama": "Muria",
+  "wilayah": "Jawa Tengah",
+  "pulau": "Jawa",
+  "kata": [
+   "muria"
+  ],
+  "cari": [
+   "Muria"
+  ],
+  "api": false,
+  "wiki": "Gunung Muria",
+  "jalur": [
+   {
+    "nama": "Muria via Colo",
+    "area": "Colo, Kudus",
+    "adm4": "33.19.09.2018",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "papandayan",
+  "nama": "Papandayan",
+  "wilayah": "Jawa Barat",
+  "pulau": "Jawa",
+  "kata": [
+   "papandayan"
+  ],
+  "cari": [
+   "Papandayan"
+  ],
+  "api": true,
+  "wiki": "Gunung Papandayan",
+  "jalur": [
+   {
+    "nama": "Papandayan via Cisurupan",
+    "area": "Sirnajaya, Garut",
+    "adm4": "32.05.20.2008",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "cikuray",
+  "nama": "Cikuray",
+  "wilayah": "Jawa Barat",
+  "pulau": "Jawa",
+  "kata": [
+   "cikuray"
+  ],
+  "cari": [
+   "Cikuray"
+  ],
+  "api": true,
+  "wiki": "Gunung Cikuray",
+  "jalur": [
+   {
+    "nama": "Cikuray via Cilawu",
+    "area": "Cilawu, Garut",
+    "adm4": "32.05.19.2001",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "tangkuban-parahu",
+  "nama": "Tangkuban Parahu",
+  "wilayah": "Jawa Barat",
+  "pulau": "Jawa",
+  "kata": [
+   "tangkuban"
+  ],
+  "cari": [
+   "Tangkuban"
+  ],
+  "api": true,
+  "wiki": "Gunung Tangkuban Parahu",
+  "jalur": [
+   {
+    "nama": "Tangkuban Parahu",
+    "area": "Cikole, Bandung Barat",
+    "adm4": "32.17.01.2006",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "batur",
+  "nama": "Batur",
+  "wilayah": "Bali",
+  "pulau": "Bali dan Nusa Tenggara",
+  "kata": [
+   "batur"
+  ],
+  "cari": [
+   "Batur"
+  ],
+  "api": true,
+  "wiki": "Gunung Batur",
+  "jalur": [
+   {
+    "nama": "Batur via Toya Bungkah",
+    "area": "Batur Utara, Bangli",
+    "adm4": "51.06.04.2028",
+    "zona": "WITA"
+   }
+  ]
+ },
+ {
+  "id": "tambora",
+  "nama": "Tambora",
+  "wilayah": "Nusa Tenggara Barat",
+  "pulau": "Bali dan Nusa Tenggara",
+  "kata": [
+   "tambora"
+  ],
+  "cari": [
+   "Tambora"
+  ],
+  "api": true,
+  "wiki": "Gunung Tambora",
+  "jalur": [
+   {
+    "nama": "Tambora via Pekat",
+    "area": "Doro Peti, Dompu",
+    "adm4": "52.05.06.2007",
+    "zona": "WITA"
+   }
+  ]
+ },
+ {
+  "id": "kelimutu",
+  "nama": "Kelimutu",
+  "wilayah": "Nusa Tenggara Timur",
+  "pulau": "Bali dan Nusa Tenggara",
+  "kata": [
+   "kelimutu"
+  ],
+  "cari": [
+   "Kelimutu"
+  ],
+  "api": true,
+  "wiki": "Gunung Kelimutu",
+  "jalur": [
+   {
+    "nama": "Kelimutu via Moni",
+    "area": "Koanara, Ende",
+    "adm4": "53.08.14.2005",
+    "zona": "WITA"
+   }
+  ]
+ },
+ {
+  "id": "sibayak",
+  "nama": "Sibayak",
+  "wilayah": "Sumatera Utara",
+  "pulau": "Sumatera",
+  "kata": [
+   "sibayak"
+  ],
+  "cari": [
+   "Sibayak"
+  ],
+  "api": true,
+  "wiki": "Gunung Sibayak",
+  "jalur": [
+   {
+    "nama": "Sibayak via Berastagi",
+    "area": "Gundaling (Berastagi), Karo",
+    "adm4": "12.06.02.1008",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "leuser",
+  "nama": "Leuser",
+  "wilayah": "Aceh",
+  "pulau": "Sumatera",
+  "kata": [
+   "leuser"
+  ],
+  "cari": [
+   "Leuser"
+  ],
+  "api": false,
+  "wiki": "Gunung Leuser",
+  "jalur": [
+   {
+    "nama": "Leuser via Ketambe",
+    "area": "Ketambe, Aceh Tenggara",
+    "adm4": "11.02.12.2007",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "bawakaraeng",
+  "nama": "Bawakaraeng",
+  "wilayah": "Sulawesi Selatan",
+  "pulau": "Sulawesi",
+  "kata": [
+   "bawakaraeng",
+   "lompobattang"
+  ],
+  "cari": [
+   "Bawakaraeng"
+  ],
+  "api": false,
+  "wiki": "Gunung Bawakaraeng",
+  "jalur": [
+   {
+    "nama": "Bawakaraeng via Malino",
+    "area": "Malino, Gowa",
+    "adm4": "73.06.04.1001",
     "zona": "WITA"
    }
   ]

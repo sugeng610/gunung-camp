@@ -1,4 +1,5 @@
-import LOKASI from './data/lokasi.json';
+import GUNUNG from './data/gunung.json';
+const LOKASI: any[] = (GUNUNG as any[]).flatMap((g: any) => g.jalur);
 // Server gunung.camp: cerita, komentar, tanya jawab. Berjalan di Cloudflare Workers.
 const J = (d: any, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const err = (m: string, s = 400) => J({ error: m }, s);
@@ -49,6 +50,51 @@ async function moderasi(env: any, teks: string, gambar: { mime: string; data: st
   } catch { return { status: 'ditahan', alasan: 'moderasi gagal' }; }
 }
 async function jsonBody(req: Request) { try { return await req.json() as any; } catch { return {}; } }
+
+
+async function ambilBMKG(adm4: string) {
+  const headers: any = { 'user-agent': 'Mozilla/5.0 (compatible; gunung.camp/1.0)', accept: 'application/json' };
+  let r: Response | null = null;
+  for (let i = 0; i < 3 && !r; i++) {
+    for (const url of ['https://www.bmkg.go.id/publik/cuaca/' + adm4, 'https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=' + adm4]) {
+      const x = await fetch(url, { headers }).catch(() => null);
+      if (x && x.ok) { r = x; break; }
+    }
+    if (!r) await new Promise(res => setTimeout(res, 600));
+  }
+  if (!r) return null;
+  const j: any = await r.json().catch(() => null);
+  const entri: any[] = []; let lok: any = null;
+  const jelajah = (x: any) => {
+    if (Array.isArray(x)) x.forEach(jelajah);
+    else if (x && typeof x === 'object') {
+      if (typeof x.local_datetime === 'string') entri.push(x);
+      else { if (!lok && (x.desa || x.kecamatan)) lok = x; Object.values(x).forEach(jelajah); }
+    }
+  };
+  jelajah(j);
+  if (!entri.length) return null;
+  entri.sort((x, y) => String(x.local_datetime).localeCompare(String(y.local_datetime)));
+  const per: any = {};
+  for (const e of entri) (per[String(e.local_datetime).slice(0, 10)] ||= []).push({ w: e.local_datetime, d: e.weather_desc, t: e.t, hu: e.hu, ws: e.ws, wd: e.wd, tcc: e.tcc, vs: e.vs_text ?? e.vs ?? '', img: typeof e.image === 'string' && e.image.startsWith('https://') ? e.image : '' });
+  const hari = Object.keys(per).sort().map(k => per[k]);
+  return { lokasi: { desa: lok?.desa, kecamatan: lok?.kecamatan, kotkab: lok?.kotkab, provinsi: lok?.provinsi }, diperbarui: entri[0]?.analysis_date || '', hari };
+}
+// Simpan hasil di database (berlaku di semua server) agar tetap tampil walau BMKG sedang gangguan.
+async function dataCuaca(env: any, adm4: string, umurMaks: number, izin: (() => Promise<boolean>) | null): Promise<any> {
+  let row: any = null;
+  try { row = await env.DB.prepare('SELECT data, updated FROM cuaca_cache WHERE adm4=?').bind(adm4).first(); } catch (e) { /* tabel belum dibuat */ }
+  const now = Date.now();
+  if (row && now - row.updated < umurMaks) return { out: JSON.parse(row.data), lama: false };
+  if (izin && !(await izin())) return row ? { out: JSON.parse(row.data), lama: true } : 'batas';
+  const out = await ambilBMKG(adm4);
+  if (out) {
+    try { await env.DB.prepare('INSERT INTO cuaca_cache (adm4,data,updated) VALUES (?,?,?) ON CONFLICT(adm4) DO UPDATE SET data=excluded.data, updated=excluded.updated').bind(adm4, JSON.stringify(out), now).run(); } catch (e) { /* abaikan */ }
+    return { out, lama: false };
+  }
+  if (row && now - row.updated < 48 * 36e5) return { out: JSON.parse(row.data), lama: true };
+  return null;
+}
 
 async function route(req: Request, env: any): Promise<Response> {
   const u = new URL(req.url); const p = u.pathname; const m = req.method;
@@ -109,53 +155,19 @@ async function route(req: Request, env: any): Promise<Response> {
   if (p === '/api/cuaca' && m === 'GET') {
     const adm4 = clean(u.searchParams.get('adm4'), 20);
     if (!/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/.test(adm4)) return err('Kode lokasi tidak valid');
-    const cache = (caches as any).default; const ck = new Request('https://cache.gunung.camp/cuaca/' + adm4);
-    const hit = await cache.match(ck);
-    if (hit) return hit;
-    // Batasi permintaan baru ke BMKG per pengunjung (jika tabel tersedia), supaya server tidak diblokir BMKG.
-    try {
-      const n: any = await env.DB.prepare('SELECT COUNT(*) c FROM cuaca_req WHERE ip_hash=? AND created>?').bind(ip, Date.now() - 6e4).first();
-      if (n.c >= 12) return err('Terlalu banyak permintaan cuaca. Tunggu satu menit.', 429);
-      await env.DB.prepare('INSERT INTO cuaca_req (ip_hash, created) VALUES (?,?)').bind(ip, Date.now()).run();
-      await env.DB.prepare('DELETE FROM cuaca_req WHERE created<?').bind(Date.now() - 36e5).run();
-    } catch (e) { /* tabel belum dibuat: lanjut tanpa batas */ }
-    const headers: any = { 'user-agent': 'Mozilla/5.0 (compatible; gunung.camp/1.0)', accept: 'application/json' };
-    const sk = new Request('https://cache.gunung.camp/cuaca-lama/' + adm4);
-    const ambil = async () => {
-      for (let i = 0; i < 2; i++) {
-        let x = await fetch('https://www.bmkg.go.id/publik/cuaca/' + adm4, { headers }).catch(() => null);
-        if (!x || !x.ok) x = await fetch('https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=' + adm4, { headers }).catch(() => null);
-        if (x && x.ok) return x;
-      }
-      return null;
+    const izin = async () => {
+      try {
+        const n: any = await env.DB.prepare('SELECT COUNT(*) c FROM cuaca_req WHERE ip_hash=? AND created>?').bind(ip, Date.now() - 6e4).first();
+        if (n.c >= 12) return false;
+        await env.DB.prepare('INSERT INTO cuaca_req (ip_hash, created) VALUES (?,?)').bind(ip, Date.now()).run();
+        await env.DB.prepare('DELETE FROM cuaca_req WHERE created<?').bind(Date.now() - 36e5).run();
+      } catch (e) { /* tabel belum dibuat: lanjut */ }
+      return true;
     };
-    const r = await ambil();
-    if (!r) {
-      const lama = await cache.match(sk);
-      if (lama) return lama;
-      return err('Data BMKG belum dapat diambil. Coba lagi nanti.', 502);
-    }
-    const j: any = await r.json().catch(() => null);
-    // Cari semua data prakiraan di mana pun posisinya, supaya tahan terhadap perubahan susunan JSON.
-    const entri: any[] = []; let lok: any = null;
-    const jelajah = (x: any) => {
-      if (Array.isArray(x)) x.forEach(jelajah);
-      else if (x && typeof x === 'object') {
-        if (typeof x.local_datetime === 'string') entri.push(x);
-        else { if (!lok && (x.desa || x.kecamatan)) lok = x; Object.values(x).forEach(jelajah); }
-      }
-    };
-    jelajah(j);
-    if (!entri.length) return err('Format data BMKG tidak dikenali.', 502);
-    entri.sort((x, y) => String(x.local_datetime).localeCompare(String(y.local_datetime)));
-    const per: any = {};
-    for (const e of entri) (per[String(e.local_datetime).slice(0, 10)] ||= []).push({ w: e.local_datetime, d: e.weather_desc, t: e.t, hu: e.hu, ws: e.ws, wd: e.wd, tcc: e.tcc, vs: e.vs_text ?? e.vs ?? '', img: typeof e.image === 'string' && e.image.startsWith('https://') ? e.image : '' });
-    const hari = Object.keys(per).sort().map(k => per[k]);
-    const out = { lokasi: { desa: lok?.desa, kecamatan: lok?.kecamatan, kotkab: lok?.kotkab, provinsi: lok?.provinsi }, diperbarui: entri[0]?.analysis_date || '', hari };
-    const resp = new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
-    await cache.put(ck, resp.clone());
-    await cache.put(sk, new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=43200' } }));
-    return resp;
+    const h = await dataCuaca(env, adm4, 30 * 6e4, izin);
+    if (h === 'batas') return err('Terlalu banyak permintaan cuaca. Tunggu satu menit.', 429);
+    if (!h) return err('Data BMKG belum dapat diambil. Coba lagi nanti.', 502);
+    return new Response(JSON.stringify({ ...h.out, lama: h.lama }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' } });
   }
 
   // ---------- CERITA ----------
@@ -265,5 +277,12 @@ async function route(req: Request, env: any): Promise<Response> {
 export default {
   async fetch(req: Request, env: any) {
     try { return await route(req, env); } catch (e) { return err('Terjadi kesalahan server', 500); }
+  },
+  // Dijalankan terjadwal: menyegarkan cuaca secara bergiliran agar halaman selalu siap.
+  async scheduled(_e: any, env: any, ctx: any) {
+    const per = 8, grup = Math.ceil(LOKASI.length / per), i = Math.floor(Date.now() / 1.8e6) % grup;
+    ctx.waitUntil((async () => {
+      for (const l of LOKASI.slice(i * per, i * per + per)) { await dataCuaca(env, l.adm4, 0, null); await new Promise(r => setTimeout(r, 500)); }
+    })());
   },
 };

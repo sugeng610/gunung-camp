@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import lokasi from '../data/lokasi.json';
+import gunung from '../data/gunung.json';
+const lokasi = gunung.flatMap(g => g.jalur.map(j => ({ adm4: j.adm4, gunung: j.nama, area: j.area, zona: j.zona })));
 ---
 <Base wide title="Cuaca untuk Pendaki | gunung.camp" description="Prakiraan cuaca BMKG 3 hari untuk area basecamp gunung dan desa di seluruh Indonesia.">
   <h1>Cuaca untuk Pendaki</h1>
@@ -33,7 +34,7 @@ import lokasi from '../data/lokasi.json';
         const d = await GC.cuaca.muat(adm4);
         const pilih = tgl.value;
         const adaTgl = d.hari.some(h => h[0].w.slice(0, 10) === pilih);
-        info.textContent = [d.lokasi.desa, d.lokasi.kecamatan, d.lokasi.kotkab].filter(Boolean).join(', ') + ' · diperbarui BMKG: ' + (d.diperbarui || '-');
+        info.textContent = [d.lokasi.desa, d.lokasi.kecamatan, d.lokasi.kotkab].filter(Boolean).join(', ') + ' · diperbarui BMKG: ' + (d.diperbarui || '-') + (d.lama ? ' · BMKG sedang sulit dihubungi, ini data terakhir yang tersimpan' : '');
         let t = '';
         if (pilih && !adaTgl) t += '<div class="aturan">Tanggal <strong>' + GC.cuaca.tglIndo(pilih + ' 00:00') + '</strong> di luar jangkauan. Prakiraan BMKG hanya 3 hari ke depan. Cek lagi tiga hari sebelum berangkat, dan jangan memutuskan berangkat hanya dari prakiraan jauh.</div>';
         d.hari.forEach(h => {

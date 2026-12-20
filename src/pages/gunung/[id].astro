@@ -9,6 +9,11 @@ const semua = (await getCollection('artikel', a => !a.data.draft)).sort((a, b) =
 const re = new RegExp('\\b(' + g.kata.join('|') + ')\\b', 'i');
 const terkait = semua.filter(a => re.test(a.data.judul + ' ' + a.id + ' ' + (a.body ?? '').slice(0, 800))).slice(0, 6);
 const cari = g.cari.join(',');
+let tentang: any = null;
+try {
+  const r = await fetch('https://id.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(g.wiki), { headers: { 'user-agent': 'gunung.camp/1.0 (kontak: lapor@gunung.camp)', accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+  if (r.ok) { const j: any = await r.json(); if (j.type === 'standard' && j.extract) tentang = { teks: j.extract, url: j.content_urls?.desktop?.page || ('https://id.wikipedia.org/wiki/' + encodeURIComponent(g.wiki)) }; }
+} catch (e) { /* lewati bila Wikipedia tidak dapat dihubungi */ }
 ---
 <Base wide title={`${g.nama}: cuaca basecamp, artikel, dan cerita pendaki | gunung.camp`} description={`Prakiraan cuaca area basecamp ${g.nama}, artikel, cerita, dan pertanyaan pendaki tentang gunung ini.`}>
   <p><a href="/gunung/">← Semua gunung</a></p>
@@ -16,6 +21,8 @@ const cari = g.cari.join(',');
   <p class="tipis">{g.wilayah}</p>
   <div class="aturan"><strong>Sebelum berangkat:</strong> prakiraan di bawah untuk <strong>desa di kaki gunung</strong>, bukan puncak. Periksa juga izin dan status pendakian dari pengelola resmi.
     {g.api && <> Status aktivitas gunung api: <a href="https://magma.esdm.go.id/" rel="noopener" target="_blank">MAGMA Indonesia (PVMBG)</a>.</>} Darurat: Basarnas 115.</div>
+
+  {tentang && <><h2>Tentang {g.nama}</h2><p>{tentang.teks}</p><p class="tipis">Sumber: <a href={tentang.url} rel="noopener" target="_blank">Wikipedia bahasa Indonesia</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>.</p></>}
 
   <h2>Cuaca area basecamp</h2>
   <div class="box">
