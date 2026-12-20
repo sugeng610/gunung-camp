@@ -1,11 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Kartu from '../components/Kartu.astro';
+import gunung from '../data/gunung.json';
 import { getCollection } from 'astro:content';
-const k = ['Gunung'];
-const list = (await getCollection('artikel', a => !a.data.draft && k.includes(a.data.kategori))).sort((a,b) => b.data.tanggal - a.data.tanggal);
+const list = (await getCollection('artikel', a => !a.data.draft && a.data.kategori === 'Gunung')).sort((a, b) => b.data.tanggal - a.data.tanggal);
 ---
-<Base wide title="Gunung | gunung.camp" description="Profil dan informasi gunung di Indonesia dan dunia.">
-  <h1>Gunung</h1><p>Profil dan informasi gunung di Indonesia dan dunia.</p>
+<Base wide title="Gunung | gunung.camp" description="Halaman tiap gunung: cuaca area basecamp, artikel, cerita, dan pertanyaan pendaki.">
+  <h1>Gunung</h1>
+  <p>Pilih gunung untuk melihat cuaca area basecamp, artikel, cerita, dan pertanyaan pendaki tentang gunung itu.</p>
+  <ul class="grid">{gunung.map(g => <li class="kartu"><a href={`/gunung/${g.id}/`}><div><small>{g.wilayah}</small><h3>{g.nama}</h3></div></a></li>)}</ul>
+  <h2>Artikel tentang gunung</h2>
   {list.length ? <ul class="grid">{list.map(a => <Kartu a={a} />)}</ul> : <p>Artikel sedang disiapkan.</p>}
 </Base>

@@ -1,0 +1,314 @@
+[
+ {
+  "id": "semeru",
+  "nama": "Semeru",
+  "wilayah": "Jawa Timur",
+  "kata": [
+   "semeru"
+  ],
+  "cari": [
+   "Semeru"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Semeru",
+    "area": "Ranupani, Lumajang",
+    "adm4": "35.08.12.2012",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "bromo",
+  "nama": "Bromo",
+  "wilayah": "Jawa Timur",
+  "kata": [
+   "bromo"
+  ],
+  "cari": [
+   "Bromo"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Bromo",
+    "area": "Ngadisari (Cemoro Lawang), Probolinggo",
+    "adm4": "35.13.01.2001",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "arjuno-welirang",
+  "nama": "Arjuno-Welirang",
+  "wilayah": "Jawa Timur",
+  "kata": [
+   "arjuno",
+   "welirang"
+  ],
+  "cari": [
+   "Arjuno",
+   "Welirang"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Arjuno-Welirang",
+    "area": "Jatiarjo (Tretes), Pasuruan",
+    "adm4": "35.14.10.2001",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "rinjani",
+  "nama": "Rinjani",
+  "wilayah": "Nusa Tenggara Barat",
+  "kata": [
+   "rinjani"
+  ],
+  "cari": [
+   "Rinjani"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Rinjani via Sembalun",
+    "area": "Sembalun Lawang, Lombok Timur",
+    "adm4": "52.03.15.2002",
+    "zona": "WITA"
+   },
+   {
+    "nama": "Rinjani via Senaru",
+    "area": "Senaru, Lombok Utara",
+    "adm4": "52.08.04.2006",
+    "zona": "WITA"
+   }
+  ]
+ },
+ {
+  "id": "merbabu-merapi",
+  "nama": "Merbabu dan Merapi",
+  "wilayah": "Jawa Tengah dan DI Yogyakarta",
+  "kata": [
+   "merbabu",
+   "merapi"
+  ],
+  "cari": [
+   "Merbabu",
+   "Merapi"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Merbabu dan Merapi",
+    "area": "Selo, Boyolali",
+    "adm4": "33.09.01.2007",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "sindoro",
+  "nama": "Sindoro",
+  "wilayah": "Jawa Tengah",
+  "kata": [
+   "sindoro"
+  ],
+  "cari": [
+   "Sindoro"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Sindoro",
+    "area": "Kledung, Temanggung",
+    "adm4": "33.23.17.2001",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "prau",
+  "nama": "Prau (Dieng)",
+  "wilayah": "Jawa Tengah",
+  "kata": [
+   "prau",
+   "dieng"
+  ],
+  "cari": [
+   "Prau",
+   "Dieng"
+  ],
+  "api": false,
+  "jalur": [
+   {
+    "nama": "Prau (Dieng)",
+    "area": "Kejajar, Wonosobo",
+    "adm4": "33.07.13.1008",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "slamet",
+  "nama": "Slamet",
+  "wilayah": "Jawa Tengah",
+  "kata": [
+   "slamet"
+  ],
+  "cari": [
+   "Slamet"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Slamet via Bambangan",
+    "area": "Kutabawa, Purbalingga",
+    "adm4": "33.03.10.2002",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "lawu",
+  "nama": "Lawu",
+  "wilayah": "Jawa Tengah dan Jawa Timur",
+  "kata": [
+   "lawu"
+  ],
+  "cari": [
+   "Lawu"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Lawu via Cemoro Kandang",
+    "area": "Blumbang, Karanganyar",
+    "adm4": "33.13.06.1002",
+    "zona": "WIB"
+   },
+   {
+    "nama": "Lawu via Cemoro Sewu",
+    "area": "Sarangan, Magetan",
+    "adm4": "35.20.07.1013",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "ciremai",
+  "nama": "Ciremai",
+  "wilayah": "Jawa Barat",
+  "kata": [
+   "ciremai"
+  ],
+  "cari": [
+   "Ciremai"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Ciremai via Linggajati",
+    "area": "Linggajati, Kuningan",
+    "adm4": "32.08.13.2009",
+    "zona": "WIB"
+   },
+   {
+    "nama": "Ciremai via Palutungan",
+    "area": "Cisantana, Kuningan",
+    "adm4": "32.08.18.2009",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "gede-pangrango",
+  "nama": "Gede Pangrango",
+  "wilayah": "Jawa Barat",
+  "kata": [
+   "gede",
+   "pangrango"
+  ],
+  "cari": [
+   "Gede",
+   "Pangrango"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Gede Pangrango via Cibodas",
+    "area": "Cibodas, Cianjur",
+    "adm4": "32.03.10.2003",
+    "zona": "WIB"
+   },
+   {
+    "nama": "Gede Pangrango via Gunung Putri",
+    "area": "Cimacan, Cianjur",
+    "adm4": "32.03.28.2002",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "salak",
+  "nama": "Salak",
+  "wilayah": "Jawa Barat",
+  "kata": [
+   "salak"
+  ],
+  "cari": [
+   "Salak"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Salak",
+    "area": "Gunung Bunder II, Bogor",
+    "adm4": "32.01.17.2005",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "kerinci",
+  "nama": "Kerinci",
+  "wilayah": "Jambi",
+  "kata": [
+   "kerinci"
+  ],
+  "cari": [
+   "Kerinci"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Kerinci",
+    "area": "Kersik Tuo, Kerinci",
+    "adm4": "15.01.09.2012",
+    "zona": "WIB"
+   }
+  ]
+ },
+ {
+  "id": "agung",
+  "nama": "Agung",
+  "wilayah": "Bali",
+  "kata": [
+   "agung"
+  ],
+  "cari": [
+   "Agung"
+  ],
+  "api": true,
+  "jalur": [
+   {
+    "nama": "Agung via Besakih",
+    "area": "Besakih, Karangasem",
+    "adm4": "51.07.01.2004",
+    "zona": "WITA"
+   }
+  ]
+ }
+]

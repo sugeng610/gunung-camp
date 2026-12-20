@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import Kartu from '../../components/Kartu.astro';
+import gunung from '../../data/gunung.json';
+import { getCollection } from 'astro:content';
+export function getStaticPaths() { return gunung.map(g => ({ params: { id: g.id }, props: { g } })); }
+const { g } = Astro.props;
+const semua = (await getCollection('artikel', a => !a.data.draft)).sort((a, b) => b.data.tanggal - a.data.tanggal);
+const re = new RegExp('\\b(' + g.kata.join('|') + ')\\b', 'i');
+const terkait = semua.filter(a => re.test(a.data.judul + ' ' + a.id + ' ' + (a.body ?? '').slice(0, 800))).slice(0, 6);
+const cari = g.cari.join(',');
+---
+<Base wide title={`${g.nama}: cuaca basecamp, artikel, dan cerita pendaki | gunung.camp`} description={`Prakiraan cuaca area basecamp ${g.nama}, artikel, cerita, dan pertanyaan pendaki tentang gunung ini.`}>
+  <p><a href="/gunung/">← Semua gunung</a></p>
+  <h1>{g.nama}</h1>
+  <p class="tipis">{g.wilayah}</p>
+  <div class="aturan"><strong>Sebelum berangkat:</strong> prakiraan di bawah untuk <strong>desa di kaki gunung</strong>, bukan puncak. Periksa juga izin dan status pendakian dari pengelola resmi.
+    {g.api && <> Status aktivitas gunung api: <a href="https://magma.esdm.go.id/" rel="noopener" target="_blank">MAGMA Indonesia (PVMBG)</a>.</>} Darurat: Basarnas 115.</div>
+
+  <h2>Cuaca area basecamp</h2>
+  <div class="box">
+    {g.jalur.length > 1 ? <label>Jalur <select id="jl">{g.jalur.map((j, i) => <option value={i}>{j.nama} · {j.area}</option>)}</select></label> : <p class="tipis">{g.jalur[0].nama} · {g.jalur[0].area}</p>}
+    <div id="cw">Memuat…</div>
+    <p class="tipis">Sumber: BMKG. <a href="/cuaca/">Prakiraan 3 hari dan rencana pendakian →</a></p>
+  </div>
+
+  <h2>Artikel tentang {g.nama}</h2>
+  {terkait.length ? <ul class="grid">{terkait.map(a => <Kartu a={a} />)}</ul> : <p>Belum ada artikel khusus. Lihat <a href="/artikel/">semua artikel</a>.</p>}
+
+  <h2>Cerita pendaki</h2>
+  <div id="cerita">Memuat…</div>
+  <p><a class="btn" href={`/cerita/tulis/?g=${encodeURIComponent(g.nama)}`}>Tulis cerita tentang {g.nama}</a></p>
+
+  <h2>Tanya jawab</h2>
+  <div id="tanya">Memuat…</div>
+  <p><a class="btn" href={`/tanya-jawab/?g=${encodeURIComponent(g.nama)}`}>Tanya tentang {g.nama}</a></p>
+
+  <script define:vars={{ jalur: g.jalur, cari }}>
+    const cw = document.getElementById('cw'), jl = document.getElementById('jl');
+    async function cuaca(i) {
+      const j = jalur[i]; cw.textContent = 'Memuat…';
+      try {
+        const d = await GC.cuaca.muat(j.adm4), now = GC.cuaca.sekarang(j.zona);
+        const rows = d.hari.flat().filter(e => e.w >= now.slice(0, 13)).slice(0, 8);
+        cw.innerHTML = '<p class="tipis">' + GC.esc([d.lokasi.desa, d.lokasi.kecamatan, d.lokasi.kotkab].filter(Boolean).join(', ')) + '</p>' +
+          (GC.cuaca.buruk(rows) ? '<div class="peringatan"><strong>Waspada:</strong> ada prakiraan hujan lebat atau petir dalam 24 jam ke depan. Pertimbangkan menunda pendakian dan ikuti arahan pengelola.</div>' : '') +
+          (rows.length ? GC.cuaca.tabel(rows, j.zona) : '<p>Belum ada data.</p>');
+      } catch (e) { cw.textContent = e.message || 'Cuaca belum dapat dimuat.'; }
+    }
+    if (jl) jl.onchange = () => cuaca(Number(jl.value));
+    cuaca(0);
+    GC.api('/api/cerita?q=' + encodeURIComponent(cari)).then(d => {
+      document.getElementById('cerita').innerHTML = d.length ? '<ul class="grid">' + d.map(c => '<li class="kartu"><a href="/cerita/baca/?id=' + c.id + '"><div><small>' + GC.esc(c.kategori) + '</small><h3>' + GC.esc(c.judul) + '</h3></div></a></li>').join('') + '</ul>' : '<p>Belum ada cerita. Jadilah yang pertama!</p>';
+    }).catch(() => { document.getElementById('cerita').textContent = 'Cerita belum dapat dimuat.'; });
+    GC.api('/api/tanya?q=' + encodeURIComponent(cari)).then(d => {
+      document.getElementById('tanya').innerHTML = d.length ? d.map(t => '<div class="box"><a href="/tanya-jawab/baca/?id=' + t.id + '"><strong>' + GC.esc(t.judul) + '</strong></a><br><small>' + t.jawab + ' jawaban</small></div>').join('') : '<p>Belum ada pertanyaan.</p>';
+    }).catch(() => { document.getElementById('tanya').textContent = 'Pertanyaan belum dapat dimuat.'; });
+  </script>
+</Base>

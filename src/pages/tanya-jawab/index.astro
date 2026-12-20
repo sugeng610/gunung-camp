@@ -17,6 +17,7 @@ import { TURNSTILE_SITEKEY } from '../../config';
   <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script is:inline>
     const list = document.getElementById('list'), f = document.getElementById('f'), msg = document.getElementById('msg');
+    const g0 = new URLSearchParams(location.search).get('g'); if (g0) { f.gunung.value = g0; document.querySelector('details').open = true; }
     async function muat() {
       try {
         const d = await GC.api('/api/tanya');

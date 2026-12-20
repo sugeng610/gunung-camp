@@ -20,6 +20,7 @@ import { TURNSTILE_SITEKEY } from '../../config';
   <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script is:inline>
     const f = document.getElementById('f'), msg = document.getElementById('msg'), kirim = document.getElementById('kirim');
+    const g0 = new URLSearchParams(location.search).get('g'); if (g0) f.gunung.value = g0;
     f.onsubmit = async e => {
       e.preventDefault(); kirim.disabled = true; msg.textContent = 'Memproses…';
       try {

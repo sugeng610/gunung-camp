@@ -159,11 +159,14 @@ async function route(req: Request, env: any): Promise<Response> {
   }
 
   // ---------- CERITA ----------
+  const kataCari = () => clean(u.searchParams.get('q'), 80).split(',').map(x => x.trim().replace(/[%_]/g, '')).filter(Boolean).slice(0, 3);
   if (p === '/api/cerita' && m === 'GET') {
     const kat = clean(u.searchParams.get('kat'), 40); const off = Math.max(0, Number(u.searchParams.get('off')) || 0);
-    const q = kat
-      ? env.DB.prepare("SELECT id,judul,gunung,kategori,substr(isi,1,180) ringkas,nama,foto,created FROM cerita WHERE status='tayang' AND kategori=? ORDER BY id DESC LIMIT 20 OFFSET ?").bind(kat, off)
-      : env.DB.prepare("SELECT id,judul,gunung,kategori,substr(isi,1,180) ringkas,nama,foto,created FROM cerita WHERE status='tayang' ORDER BY id DESC LIMIT 20 OFFSET ?").bind(off);
+    const conds = ["status='tayang'"]; const bind: any[] = [];
+    if (kat) { conds.push('kategori=?'); bind.push(kat); }
+    const kt = kataCari();
+    if (kt.length) { conds.push('(' + kt.map(() => '(gunung LIKE ? OR judul LIKE ?)').join(' OR ') + ')'); kt.forEach(t => bind.push('%' + t + '%', '%' + t + '%')); }
+    const q = env.DB.prepare(`SELECT id,judul,gunung,kategori,substr(isi,1,180) ringkas,nama,foto,created FROM cerita WHERE ${conds.join(' AND ')} ORDER BY id DESC LIMIT 20 OFFSET ?`).bind(...bind, off);
     return J((await q.all()).results);
   }
   const mc = p.match(/^\/api\/cerita\/(\d+)$/);
@@ -219,7 +222,10 @@ async function route(req: Request, env: any): Promise<Response> {
   // ---------- TANYA JAWAB ----------
   if (p === '/api/tanya' && m === 'GET') {
     const off = Math.max(0, Number(u.searchParams.get('off')) || 0);
-    const q = await env.DB.prepare("SELECT t.id,t.judul,t.gunung,t.nama,t.created,(SELECT COUNT(*) FROM jawaban j WHERE j.tanya_id=t.id AND j.status='tayang') AS jawab FROM tanya t WHERE t.status='tayang' ORDER BY t.id DESC LIMIT 20 OFFSET ?").bind(off).all();
+    const conds = ["t.status='tayang'"]; const bind: any[] = [];
+    const kt = kataCari();
+    if (kt.length) { conds.push('(' + kt.map(() => '(t.gunung LIKE ? OR t.judul LIKE ?)').join(' OR ') + ')'); kt.forEach(x => bind.push('%' + x + '%', '%' + x + '%')); }
+    const q = await env.DB.prepare(`SELECT t.id,t.judul,t.gunung,t.nama,t.created,(SELECT COUNT(*) FROM jawaban j WHERE j.tanya_id=t.id AND j.status='tayang') AS jawab FROM tanya t WHERE ${conds.join(' AND ')} ORDER BY t.id DESC LIMIT 20 OFFSET ?`).bind(...bind, off).all();
     return J(q.results);
   }
   const mt = p.match(/^\/api\/tanya\/(\d+)$/);
