@@ -23,4 +23,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: a.d
   <Content />
   <Komentar tipe="artikel" ref={a.id} />
   {lain.length > 0 && <><h2>Baca juga</h2><ul>{lain.map(b => <li><a href={`/artikel/${b.id}/`}>{b.data.judul}</a></li>)}</ul></>}
+  <script is:inline>
+    document.querySelectorAll('li.task-list-item input').forEach(function (i) { i.setAttribute('aria-label', i.parentElement.textContent.trim().slice(0, 120)); });
+  </script>
 </Base>

@@ -11,7 +11,7 @@ const lokasi = gunung.flatMap(g => g.jalur.map(j => ({ adm4: j.adm4, gunung: j.n
     <label>Gunung populer <select id="lok"><option value="">Pilih gunung dan jalur…</option>{lokasi.map(l => <option value={l.adm4} data-z={l.zona}>{l.gunung} · {l.area}</option>)}</select></label>
     <div class="cari-wil"><strong>Gunung atau desa lain? Cari lewat wilayah</strong>
       <p class="tipis">Pilih berurutan dari kiri ke kanan, lalu pilih desa terdekat dengan basecamp. Prakiraan langsung tampil.</p>
-      <div class="wil"><select id="sp"><option value="">Provinsi…</option></select><select id="sk" disabled><option value="">Kabupaten/Kota…</option></select><select id="sc" disabled><option value="">Kecamatan…</option></select><select id="sd" disabled><option value="">Desa/Kelurahan…</option></select></div>
+      <div class="wil"><select id="sp" aria-label="Provinsi"><option value="">Provinsi…</option></select><select id="sk" aria-label="Kabupaten atau Kota" disabled><option value="">Kabupaten/Kota…</option></select><select id="sc" aria-label="Kecamatan" disabled><option value="">Kecamatan…</option></select><select id="sd" aria-label="Desa atau Kelurahan" disabled><option value="">Desa/Kelurahan…</option></select></div>
     </div>
     <button>Lihat prakiraan</button>
   </form>

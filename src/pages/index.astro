@@ -15,7 +15,7 @@ const list = (await getCollection('artikel', a => !a.data.draft)).sort((a,b) => 
     <div id="cw">Memuat…</div>
     <p class="tipis">Prakiraan area basecamp (bukan puncak). Sumber: BMKG. <a href="/cuaca/">Prakiraan 3 hari dan rencana pendakian →</a></p>
     <div class="cari-wil"><strong>Gunung atau desa lain? Cari lewat wilayah</strong>
-      <div class="wil"><select id="sp"><option value="">Provinsi…</option></select><select id="sk" disabled><option value="">Kabupaten/Kota…</option></select><select id="sc" disabled><option value="">Kecamatan…</option></select><select id="sd" disabled><option value="">Desa/Kelurahan…</option></select></div>
+      <div class="wil"><select id="sp" aria-label="Provinsi"><option value="">Provinsi…</option></select><select id="sk" aria-label="Kabupaten atau Kota" disabled><option value="">Kabupaten/Kota…</option></select><select id="sc" aria-label="Kecamatan" disabled><option value="">Kecamatan…</option></select><select id="sd" aria-label="Desa atau Kelurahan" disabled><option value="">Desa/Kelurahan…</option></select></div>
     </div></div>
   <script is:inline>
     const cl = document.getElementById('cl'), cw = document.getElementById('cw');
