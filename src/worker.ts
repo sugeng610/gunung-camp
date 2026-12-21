@@ -111,6 +111,11 @@ async function route(req: Request, env: any): Promise<Response> {
   // ---------- ADMIN ----------
   if (p.startsWith('/api/admin/')) {
     if (!env.ADMIN_TOKEN || req.headers.get('Authorization') !== `Bearer ${env.ADMIN_TOKEN}`) return err('Tidak diizinkan', 401);
+    if (p === '/api/admin/ekspor') {
+      const out: any = {};
+      for (const t of ['cerita', 'tanya', 'jawaban', 'komentar', 'laporan']) out[t] = (await env.DB.prepare(`SELECT * FROM ${t}`).all()).results;
+      return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="cadangan-gunung-camp.json"', 'cache-control': 'no-store' } });
+    }
     if (p === '/api/admin/list') {
       const st = clean(u.searchParams.get('status'), 20) || 'perlu';
       const hasil: any[] = [];

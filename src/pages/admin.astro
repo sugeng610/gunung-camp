@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
   <h1>Admin</h1>
   <p><input id="tk" type="password" placeholder="Kata sandi admin"> <button id="masuk">Masuk</button>
   <select id="st"><option value="perlu">Perlu dicek (ditahan + dilaporkan)</option><option value="ditahan">Ditahan saja</option><option value="disembunyikan">Disembunyikan</option><option value="tayang">Semua yang tayang</option></select></p>
+  <p><button id="cad">Unduh cadangan data (JSON)</button> <span class="tipis">Berisi cerita, pertanyaan, jawaban, komentar, dan laporan. Foto ada di penyimpanan Cloudflare R2.</span></p>
   <p id="ringkas" class="tipis"></p>
   <div id="out"></div>
   <script is:inline>
@@ -28,6 +29,15 @@ import Base from '../layouts/Base.astro';
         });
       } catch (e) { out.textContent = e.message; }
     }
+    document.getElementById('cad').onclick = async () => {
+      try {
+        sessionStorage.setItem('tk', tk.value);
+        const r = await fetch('/api/admin/ekspor', { headers: H() });
+        if (!r.ok) throw new Error('Gagal. Periksa kata sandi admin.');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob());
+        a.download = 'cadangan-gunung-camp-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
+      } catch (e) { alert(e.message); }
+    };
     document.getElementById('masuk').onclick = muat; st.onchange = muat;
     if (tk.value) muat();
   </script>
