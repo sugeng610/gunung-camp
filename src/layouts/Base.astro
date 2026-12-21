@@ -8,12 +8,12 @@ const slug = (m) => '/' + m.toLowerCase().replace(' ', '-') + '/';
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content={description}><link rel="canonical" href={url}>
 <meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:url" content={url}>
-{image && <meta property="og:image" content={image}>}
+<meta property="og:image" content={image || 'https://gunung.camp/og.png'}><meta property="og:type" content="website"><meta property="og:site_name" content="gunung.camp"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#173d2e"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script is:inline src="/app.js"></script><slot name="head" /></head>
 <body>
 <header><a class="logo" href="/">gunung.camp</a><form action="/cari/" role="search"><input name="q" placeholder="Cari artikel…" aria-label="Cari"><button>Cari</button></form><nav>{menu.map(m => <a href={slug(m)}>{m}</a>)}</nav><a class="btn" href="/cerita/">Tulis Cerita</a></header>
 <main style={wide ? "max-width:1080px" : ""}><slot /></main>
-<footer>Darurat di gunung: Basarnas 115<br><small><a href="/syarat/">Syarat &amp; Ketentuan</a> · <a href="/privasi/">Kebijakan Privasi</a> · <a href="/pengaduan/">Pengaduan</a> · gunung.camp</small></footer>
+<footer>Darurat di gunung: Basarnas 115<br><small><a href="/tentang/">Tentang</a> · <a href="/syarat/">Syarat &amp; Ketentuan</a> · <a href="/privasi/">Kebijakan Privasi</a> · <a href="/pengaduan/">Pengaduan</a> · gunung.camp</small></footer>
 </body></html>
 <style is:global>
   body{margin:0;font-family:system-ui,sans-serif;line-height:1.6;background:#f3f5f4;color:#14201b}
@@ -41,4 +41,5 @@ const slug = (m) => '/' + m.toLowerCase().replace(' ', '-') + '/';
   select{padding:8px;border-radius:8px;border:1px solid #6f7a72;font:inherit;max-width:100%}
   .wil{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0}
   .cari-wil{background:#e8f1ec;border:2px solid #24543f;border-radius:10px;padding:14px;margin:14px 0}
+  @media (max-width:720px){header{padding:10px 12px;gap:10px}.logo{width:100%;font-size:1.25rem}header form{width:100%}header form input{flex:1;width:auto}nav{width:100%;overflow-x:auto;flex-wrap:nowrap;gap:14px;padding-bottom:4px;white-space:nowrap}header .btn{margin-left:auto}main{padding:16px 14px}h1{font-size:1.6rem}.hero{padding:24px 16px}.hero h1{font-size:1.5rem}}
 </style>

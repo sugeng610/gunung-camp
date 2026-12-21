@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Halaman tidak ditemukan | gunung.camp" description="Halaman yang Anda cari tidak ditemukan.">
+  <meta slot="head" name="robots" content="noindex">
+  <h1>Halaman tidak ditemukan</h1>
+  <p>Alamat yang Anda buka tidak ada atau sudah dipindahkan. Coba cari, atau mulai dari salah satu halaman berikut.</p>
+  <form action="/cari/" class="f"><input name="q" placeholder="Cari artikel atau gunung…" aria-label="Cari"><button>Cari</button></form>
+  <ul>
+    <li><a href="/gunung/">Daftar gunung dan cuaca basecamp</a></li>
+    <li><a href="/artikel/">Artikel</a></li>
+    <li><a href="/cerita/">Cerita pendaki</a></li>
+    <li><a href="/tanya-jawab/">Tanya jawab</a></li>
+    <li><a href="/">Beranda</a></li>
+  </ul>
+</Base>
